@@ -466,6 +466,39 @@ body.player .container{padding-top:0}
 .cpimg{display:block;width:100%;max-width:560px;max-height:46vh;object-fit:contain;margin:0 auto;border-radius:4px;background:var(--b27-navy-800)}
 .cpimg{max-height:34vh;max-width:min(100%,460px)}.cpphrase{font-size:clamp(24px,3vw,40px)}.cp{gap:12px}
 
+.cpph{display:flex;align-items:center;justify-content:center;text-align:center;min-height:min(34vh,260px);padding:24px;border:1px dashed var(--b27-line-strong);border-radius:4px;color:var(--b27-fg-2);font:400 clamp(18px,2vw,24px)/1.3 var(--b27-serif)}
+.cpph[hidden]{display:none}
+.openbtn:disabled{opacity:.4;cursor:not-allowed;background:var(--b27-orange);color:var(--b27-navy)}
+.mb:disabled{opacity:.4;cursor:not-allowed}
+.nudge{color:var(--b27-orange)!important;font:400 clamp(20px,2.4vw,30px)/1.2 var(--b27-serif)!important;max-width:30ch}
+/* airplane cards */
+.plgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:24px}
+.plc{box-shadow:inset 0 0 0 1px var(--b27-line);padding:20px 24px;display:grid;gap:16px}
+.plc.lead{box-shadow:inset 0 0 0 2px var(--b27-orange)}
+.plc-h{display:flex;align-items:center;gap:12px}
+.plc-h .nm{font:400 26px/1.1 var(--b27-serif);letter-spacing:-.01em;flex:1;display:block}
+.plc-h .mrk{font:500 12px/16px var(--b27-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--b27-fg-2)}
+.plc-h .mpt{font:400 26px/1 var(--b27-serif);color:var(--b27-orange);min-width:3ch;text-align:right}
+.plc-b{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.fl{display:grid;gap:8px}
+.fl-t{font:500 11px/16px var(--b27-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--b27-fg-2)}
+.dist{display:flex;gap:8px}
+.dist label{display:flex;align-items:center;gap:6px;box-shadow:inset 0 0 0 1px var(--b27-line-strong);border-radius:4px;padding:0 10px 0 4px;background:transparent}
+.dist label:focus-within{box-shadow:inset 0 0 0 2px var(--b27-orange)}
+.dist input{width:68px;height:52px;border:0;background:transparent;color:#fff;font:400 28px/1 var(--b27-serif);text-align:right;outline:none;padding:0 4px;-moz-appearance:textfield}
+.dist input::-webkit-outer-spin-button,.dist input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dist span{color:var(--b27-fg-2);font:500 13px/1 var(--b27-sans)}
+.plus,.eq{font:400 28px/52px var(--b27-serif);color:var(--b27-fg-2)}
+.ftot{display:grid;gap:8px;min-width:120px}
+.ftot .cnt{font:400 32px/52px var(--b27-serif);color:#fff;letter-spacing:-.01em}
+#v-manual .hl-setup{max-width:1100px;width:100%;margin:0 auto}
+.plgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr))}
+.plc-b{flex-wrap:nowrap}
+@media (max-width:700px){.plc-b{flex-wrap:wrap}}
+
+#offl{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--b27-orange);color:var(--b27-navy);font:500 13px/20px var(--b27-sans);padding:8px 16px;text-align:center}
+#offl[hidden]{display:none}
+
 </style>
 </head>
 <body class="b27-dark" data-view="home">
@@ -647,6 +680,7 @@ body.player .container{padding-top:0}
     <div class="card cp" id="h-cp">
       <div class="cprow"><span class="b27-meta" id="cp-n"></span><div class="tools" style="margin:0"><button class="mb" id="cp-prev" data-a="phraseprev">← Prev</button><button class="mb" id="cp-next" data-a="phrasenext">Next →</button><button class="mb" id="cp-reveal" data-a="reveal">Reveal answer</button></div></div>
       <img class="cpimg" id="cp-img" alt="Catchphrase clue" hidden>
+      <div class="cpph" id="cp-ph" hidden>Next catchphrase is ready. The picture appears when you open the buzzers, so nobody gets a head start.</div>
       <div class="cpphrase" id="cp-phrase"></div>
       <p class="hint" style="margin:0">The picture is the clue. The answer stays hidden until you reveal it, or until a team gets it right. Keys: ← → switch catchphrase.</p>
       <details class="cpedit"><summary>Catchphrase list and describer card</summary>
@@ -791,6 +825,7 @@ body.player .container{padding-top:0}
     </div>
   </div>
 </div>
+<div id="offl" hidden role="status">Offline mode. Phones cannot join. Add groups by hand on the home screen and run every game from this screen.</div>
 <div id="splash" hidden role="status"><div class="spl"><div class="splimgs" id="spl-imgs"></div><div class="b27-eyebrow" id="spl-g"></div><div class="splname" id="spl-n"></div><div class="b27-lead">takes the win!</div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
@@ -1453,7 +1488,7 @@ function reduce(s,m){
     case 'pick':{const h=s.ht;if(h.status==='picking'&&(m.round===undefined||m.round===h.round)&&h.alive.includes(m.id)&&(m.side==='H'||m.side==='T'))h.picks[m.id]=m.side;break}
     case 'htflip':{
       const h=s.ht;
-      if(h.status==='picking'&&(m.side==='H'||m.side==='T')){
+      if(h.status==='picking'&&(m.side==='H'||m.side==='T')&&h.alive.every(id=>h.picks[id])){
         h.result=m.side;
         const win=h.alive.filter(id=>h.picks[id]===m.side),out=h.alive.filter(id=>h.picks[id]!==m.side);
         /* if nobody called it, nobody is out */
@@ -1481,7 +1516,7 @@ if(!isPlayer)lsSet('gn-room',room);
 let myId=lsGet('gn-player-id');if(!myId){myId='p'+newCode()+newCode();lsSet('gn-player-id',myId)}
 const TOPIC='gn-'+room;
 const joinUrl=()=>location.origin+location.pathname+'?room='+room;
-const S={pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
+const S={offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
 const seen=new Set();let ac=null;
 
 function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
@@ -1499,28 +1534,47 @@ const cueUrl=()=>joinUrl()+'&cue=1';
 function drawAllQR(){$('home-link').textContent=joinUrl();$('h-link').value=joinUrl();$('h-try').href=joinUrl();drawQR('home-qr');drawQR('h-qr');drawQR('ht-qr');drawQR('h-cueqr',cueUrl())}
 
 /* --- network --- */
+/* Offline mode (host only): if ntfy.sh can't be reached, the host screen runs the whole game by itself,
+   saving to this browser. Phones can't join in this mode. */
+function saveLocal(){try{lsSet('gn-offline-'+room,JSON.stringify(S.st))}catch(e){}}
+function goOffline(){
+  if(S.offline||isPlayer)return;
+  S.offline=true;S.ready=true;S.conn=true;
+  try{if(S.es)S.es.close()}catch(e){}
+  try{const sv=JSON.parse(lsGet('gn-offline-'+room)||'null');if(sv&&sv.teams&&!Object.keys(S.st.teams).length)Object.keys(sv).forEach(k=>{S.st[k]=sv[k]})}catch(e){}
+  const o=$('offl');if(o)o.hidden=false;
+  autoPhrases();tick();
+}
 async function send(m){
-  const body=JSON.stringify(m);
-  for(let i=0;i<3;i++){
-    try{const r=await fetch(NTFY+'/'+TOPIC,{method:'POST',body});if(r.ok)return true}catch(e){}
+  if(S.offline){reduce(S.st,m);saveLocal();S.pending=0;tick();return true}
+  const body=JSON.stringify(m);let why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)';
+  for(let i=0;i<4;i++){
+    try{
+      const r=await fetch(NTFY+'/'+TOPIC,{method:'POST',body});
+      if(r.ok)return true;
+      why='ntfy.sh answered '+r.status+(r.status===429?' (too many requests, wait a few seconds)':r.status===413?' (message too big)':'');
+      if(r.status===429){await new Promise(r=>setTimeout(r,3000));continue}
+    }catch(e){why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)'}
     await new Promise(r=>setTimeout(r,500*(i+1)));
   }
-  toast('Could not send. Check the connection.');return false;
+  if(!S.conn&&!isPlayer){goOffline();reduce(S.st,m);saveLocal();tick();return true}
+  toast('Could not send: '+why);return false;
 }
 function connect(){
-  const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h');
+  const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h');S.es=es;
+  if(!isPlayer)setTimeout(()=>{if(!S.conn)goOffline()},4500);
   es.onopen=()=>{S.conn=true;renderConn();setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();autoPhrases();tick()},1500)};
   es.onerror=()=>{S.conn=false;renderConn()};
   es.onmessage=ev=>{
     let d;try{d=JSON.parse(ev.data)}catch(e){return}
-    if(!d||d.event!=='message'||seen.has(d.id))return;seen.add(d.id);
+    if(S.offline||!d||d.event!=='message'||seen.has(d.id))return;seen.add(d.id);
     let m;try{m=JSON.parse(d.message)}catch(e){return}
     if(!m||typeof m.t!=='string')return;
     reduce(S.st,m);S.pending=0;tick();
   };
 }
 function renderConn(){
-  const msg=S.conn?'':'Connecting to the live game…';
+  const msg=S.conn||S.offline?'':'Connecting to the live game…';
   const a=$('h-banner'),b=$('j-warn');
   if(S.view==='host'){a.hidden=S.conn;a.textContent=msg||''}
   if(S.view==='join'){b.hidden=S.conn;b.textContent=msg||''}
@@ -1668,7 +1722,9 @@ function renderHost(){
   const n=g.phrases.length,cp=g.phrases[g.pi]||'';
   $('cp-n').textContent=n?'Catchphrase '+(g.pi+1)+' of '+n:'No catchphrases yet';
   $('cp-phrase').textContent=!n?'Loading the catchphrases…':g.reveal?cp:'• • • • • •';
-  const pi_=phraseImg(cp),im=$('cp-img');im.hidden=!pi_;if(pi_&&im.getAttribute('src')!==pi_)im.src=pi_;
+  const pi_=phraseImg(cp),im=$('cp-img'),vis=g.status!=='idle'||g.reveal;
+  im.hidden=!(pi_&&vis);if(pi_&&vis){if(im.getAttribute('src')!==pi_)im.src=pi_}else im.removeAttribute('src');
+  $('cp-ph').hidden=!n||vis;
   $('cp-phrase').classList.toggle('shown',!!n&&g.reveal);
   $('cp-reveal').textContent=g.reveal?'Hide answer':'Reveal answer';
   $('cp-prev').disabled=$('cp-next').disabled=$('cp-reveal').disabled=!n;
@@ -1679,6 +1735,18 @@ function renderHost(){
 }
 
 /* --- Heads or Tails (game 4) --- */
+const HT_JOKES=["Come on, {t}, can you select already?","{t}, it is heads or tails, not a PhD thesis.","{t}, the coin is getting dizzy waiting.","Still waiting on {t}. Our GPUs are idle and judging you.","{t}, 50/50 odds. Even a language model can decide.","{t}, the coin has aged a year since this round started."];
+function htWait(){const h=S.st.ht,k=h.round+':'+h.status;if(S.htK!==k){S.htK=k;S.htT=Date.now()}return h.status==='picking'?(Date.now()-S.htT)/1000:0}
+function htNudge(names){
+  const w=htWait();if(w<15||!names.length)return '';
+  const t=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0];
+  return HT_JOKES[Math.floor((w-15)/7)%HT_JOKES.length].replace('{t}',t);
+}
+setInterval(()=>{
+  const h=S.st.ht;if(h.status!=='picking')return;
+  if(S.view==='ht'){const n=htNudge(h.alive.filter(id=>!h.picks[id]).map(id=>S.st.teams[id]&&S.st.teams[id].name).filter(Boolean));if(n!==S.htNudge)renderHT()}
+  else if(S.view==='join'&&!h.picks[myId]&&h.alive.includes(myId))renderJoin();
+},1500);
 function renderHT(){
   const g=S.st,h=g.ht,ids=Object.keys(g.teams),done=h.status==='done',show_=h.status==='flipped'||done;
   $('ht-count').textContent=ids.length;
@@ -1689,11 +1757,12 @@ function renderHT(){
     if(h.result&&!first&&!reduced&&S.view==='ht'){void coin.offsetWidth;coin.classList.add('spin-'+h.result)}
   }
   $('ht-eyebrow').textContent=h.status==='idle'?'Game 4':done?'Final ranking':'Round '+h.round+' of 3';
-  const picked=h.alive.filter(id=>h.picks[id]).length;let t='';
+  const picked=h.alive.filter(id=>h.picks[id]).length,ready=picked===h.alive.length,waitN=h.alive.filter(id=>!h.picks[id]).map(id=>g.teams[id]&&g.teams[id].name).filter(Boolean);let t='';
+  htWait();const nudge=htNudge(waitN);S.htNudge=nudge;
   if(h.status==='idle'){
     t=`<h2 class="b27-h2">Heads or Tails</h2><p>Elimination. 3 rounds. Every group picks a side on its phone. Wrong or missing picks are out.</p><button class="openbtn" data-a="htstart">Start game</button>`;
   }else if(h.status==='picking'){
-    t=`<h2 class="b27-h2">Heads or tails?</h2><p>${picked} of ${h.alive.length} group${h.alive.length===1?'':'s'} locked in.</p><button class="openbtn" data-a="htflip">Flip the coin</button><p class="hint" style="margin:0">Or call it by hand: <button class="mb" data-a="htside" data-side="H">Heads</button> <button class="mb" data-a="htside" data-side="T">Tails</button></p>`;
+    t=`<h2 class="b27-h2">Heads or tails?</h2><p>${picked} of ${h.alive.length} group${h.alive.length===1?'':'s'} locked in.${ready?'':' Waiting for '+esc(waitN.join(', '))+'.'}</p>${nudge?`<p class="hnote nudge">${esc(nudge)}</p>`:''}<button class="openbtn" data-a="htflip" ${ready?'':'disabled'}>${ready?'Flip the coin':'Waiting for every group…'}</button><p class="hint" style="margin:0">Or call it by hand: <button class="mb" data-a="htside" data-side="H" ${ready?'':'disabled'}>Heads</button> <button class="mb" data-a="htside" data-side="T" ${ready?'':'disabled'}>Tails</button></p>`;
   }else if(h.status==='flipped'){
     t=`<h2 class="b27-h2">It's ${h.result==='H'?'heads':'tails'}</h2>${h.alive.length===1?`<p class="hnote">${esc(g.teams[h.alive[0]].name)} is the last one standing!</p>`:''}<p class="hnote">${esc(h.note)}</p><button class="openbtn" data-a="htnext">${h.round>=3||h.alive.length<=1?(h.alive.length===1?'Crown the winner':'Final ranking'):'Next round'}</button>`;
   }else{
@@ -1721,10 +1790,13 @@ function renderManual(){
   const foc=document.activeElement;
   if(key!==S.mnKey&&!(foc&&foc.closest&&foc.closest('#mn-table'))){
     S.mnKey=key;
-    $('mn-table').innerHTML=ids.length?`<table class="mxt mn"><thead><tr><th>Group</th>${isP?'<th>Round 1 (m)</th><th>Round 1 (cm)</th><th>Round 2 (m)</th><th>Round 2 (cm)</th><th>Total</th>':'<th>Red cups</th>'}<th>Place</th><th>Points</th></tr></thead><tbody>${ids.map(id=>`<tr data-id="${esc(id)}"><td class="nm">${esc(g.teams[id].name)}</td>${isP?[0,1,2,3].map(k=>`<td><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" aria-label="Round ${(k>>1)+1} ${k&1?'centimeters':'meters'}"></td>`).join('')+'<td class="cnt">–</td>':'<td><input type="number" inputmode="numeric" min="0" step="1" data-k="0" aria-label="Red cups"></td>'}<td class="mrk">–</td><td class="mpt">–</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No groups yet. Ask them to scan the QR code on the home screen.</p>';
+    if(isP&&ids.length)$('mn-table').innerHTML='<div class="plgrid">'+ids.map(id=>{
+      const fl=r=>`<div class="fl"><span class="fl-t">Flight ${r+1}</span><div class="dist"><label><input type="number" inputmode="numeric" min="0" step="1" data-k="${r*2}" placeholder="0" aria-label="Flight ${r+1} meters"><span>m</span></label><label><input type="number" inputmode="decimal" min="0" max="99.9" step="any" data-k="${r*2+1}" placeholder="0" aria-label="Flight ${r+1} centimeters"><span>cm</span></label></div></div>`;
+      return `<div class="plc" data-id="${esc(id)}"><div class="plc-h">${av(g.teams[id],'sm')}<b class="nm">${esc(g.teams[id].name)}</b><span class="mrk">–</span><span class="mpt">–</span></div><div class="plc-b">${fl(0)}<span class="plus">+</span>${fl(1)}<span class="eq">=</span><div class="ftot"><span class="fl-t">Total</span><b class="cnt">–</b></div></div></div>`}).join('')+'</div>';
+    else $('mn-table').innerHTML=ids.length?`<table class="mxt mn"><thead><tr><th>Group</th>${isP?'<th>Round 1 (m)</th><th>Round 1 (cm)</th><th>Round 2 (m)</th><th>Round 2 (cm)</th><th>Total</th>':'<th>Red cups</th>'}<th>Place</th><th>Points</th></tr></thead><tbody>${ids.map(id=>`<tr data-id="${esc(id)}"><td class="nm">${esc(g.teams[id].name)}</td>${isP?[0,1,2,3].map(k=>`<td><input type="number" inputmode="decimal" min="0" step="any" data-k="${k}" aria-label="Round ${(k>>1)+1} ${k&1?'centimeters':'meters'}"></td>`).join('')+'<td class="cnt">–</td>':'<td><input type="number" inputmode="numeric" min="0" step="1" data-k="0" aria-label="Red cups"></td>'}<td class="mrk">–</td><td class="mpt">–</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No groups yet. Ask them to scan the QR code on the home screen.</p>';
   }
   const M=g.manual[game]||{},E=manualEntries(g,game),pl=rankPlaces(E),by={};E.forEach(e=>by[e.id]=e);
-  $('mn-table').querySelectorAll('tr[data-id]').forEach(tr=>{
+  $('mn-table').querySelectorAll('[data-id]').forEach(tr=>{
     const id=tr.dataset.id,v=M[id]||[];
     const busy=(mnPending[id]||0)>Date.now();
     tr.querySelectorAll('input').forEach(i=>{if(!busy&&i!==document.activeElement){const k=Number(i.dataset.k);let x;if(isP){const t=v[k>>1];x=t==null?'':(k&1?Math.round((t-Math.floor(t/100)*100)*10)/10:Math.floor(t/100))}else x=v[k];i.value=x==null?'':x}});
@@ -1742,7 +1814,7 @@ function renderManual(){
 const mnTimers={},mnPending={};
 $('mn-table').addEventListener('input',e=>{
   const inp=e.target.closest('input');if(!inp)return;
-  const tr=inp.closest('tr'),id=tr.dataset.id,game=S.view;
+  const tr=inp.closest('[data-id]'),id=tr.dataset.id,game=S.view;
   clearTimeout(mnTimers[id]);mnPending[id]=Date.now()+2000;
   mnTimers[id]=setTimeout(()=>{
     const ins=Array.from(tr.querySelectorAll('input'));let v;
@@ -1842,7 +1914,7 @@ function renderJoinHT(me){
   const can=h.status==='picking'&&alive;
   document.querySelectorAll('#hj-btns [data-side]').forEach(b=>{b.disabled=!can;b.classList.toggle('on',mine===b.dataset.side)});
   let t='The host has not started the coin game yet.';
-  if(h.status==='picking')t=alive?(mine?'Locked in. You can still change until the flip.':'Pick heads or tails. Your whole group, one answer.'):'You are out (round '+out+'). Watch the big screen.';
+  if(h.status==='picking')t=alive?(mine?'Locked in. You can still change until the flip.':(htNudge([me.name])||'Pick heads or tails. Your whole group, one answer.')):'You are out (round '+out+'). Watch the big screen.';
   else if(h.status==='flipped')t=(h.result==='H'?'Heads. ':'Tails. ')+(alive?(mine===h.result?'You called it. You are through.':'Nobody called it. You are through.'):'Out in round '+out+'.');
   else if(h.status==='done')t=alive?'You survived all 3 rounds.':'Game over. You were out in round '+out+'.';
   $('hj-sub').textContent=t;

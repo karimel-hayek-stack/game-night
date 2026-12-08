@@ -33,7 +33,7 @@ The host's room code is saved in the host's browser. Use New room code to start 
 ## Notes
 
 - Test on real phones the day before. Try the Try player view link on the host screen for a quick check.
-- ntfy.sh is a free public service. Keep it to about 25 teams on one wifi network, because the service limits connections per IP address.
+- ntfy.sh is a free public service. Keep it to about 10 teams on one wifi network, because the service limits connections per IP address.
 - Anyone who has the join link could send messages to the room. That is fine for a party game, but do not use it for anything with real stakes.
 - To use your own ntfy server, change `NTFY` near the top of the Buzz In script in `index.html`.
 

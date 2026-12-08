@@ -621,11 +621,15 @@ body.player .container{padding-top:0}
       <div><h3 class="b27-h3" style="margin:0 0 8px">Testing? Start fresh</h3><p class="hint" style="margin:0">Clears all groups, photos, scores, results and catchphrases, wipes this browser's saved data and creates a new room code. Everyone has to scan the new QR code again.</p></div>
       <button class="mb" data-a="freshstart">Restart everything</button>
     </div>
+    <div class="card freshbox" style="margin-top:16px">
+      <div><h3 class="b27-h3" style="margin:0 0 8px">ntfy Pro access token</h3><p class="hint" style="margin:0">Paste a token from ntfy.sh → Account → Access tokens (starts with tk_). It is saved in this browser only, never in GitHub, and added to the QR code so phones use your Pro limits. <span id="ntfy-st"></span></p></div>
+      <div class="row2" style="margin:0"><input class="inp" id="ntfy-tok" placeholder="tk_…" autocomplete="off" style="width:260px" aria-label="ntfy access token"><button class="mb" data-a="savetoken">Save</button></div>
+    </div>
   </div>
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 8 Dec offline-ready</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 8 Dec v3 ntfy-pro</span>
   </footer>
 </section>
 
@@ -825,7 +829,7 @@ body.player .container{padding-top:0}
     </div>
   </div>
 </div>
-<div id="offl" hidden role="status">Offline mode. Phones cannot join. Add groups by hand on the home screen and run every game from this screen.</div>
+<div id="offl" hidden role="status">Offline mode (live connection blocked or ntfy.sh limit reached). Phones cannot join. Add groups by hand and run every game from this screen.</div>
 <div id="splash" hidden role="status"><div class="spl"><div class="splimgs" id="spl-imgs"></div><div class="b27-eyebrow" id="spl-g"></div><div class="splname" id="spl-n"></div><div class="b27-lead">takes the win!</div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
@@ -1515,7 +1519,11 @@ let room=isPlayer?qs.get('room').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,
 if(!isPlayer)lsSet('gn-room',room);
 let myId=lsGet('gn-player-id');if(!myId){myId='p'+newCode()+newCode();lsSet('gn-player-id',myId)}
 const TOPIC='gn-'+room;
-const joinUrl=()=>location.origin+location.pathname+'?room='+room;
+/* ntfy Pro: the host pastes an access token once; it travels to phones inside the QR link */
+(()=>{const k=qs.get('k');if(k&&/^tk_[a-z0-9]{10,64}$/i.test(k))lsSet('gn-ntfy-token',k)})();
+const tok=()=>{const t=lsGet('gn-ntfy-token')||'';return /^tk_[a-z0-9]{10,64}$/i.test(t)?t:''};
+const authQ=()=>tok()?'&auth='+btoa('Bearer '+tok()).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
+const joinUrl=()=>location.origin+location.pathname+'?room='+room+(tok()?'&k='+tok():'');
 const S={offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
 const seen=new Set();let ac=null;
 
@@ -1550,18 +1558,18 @@ async function send(m){
   const body=JSON.stringify(m);let why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)';
   for(let i=0;i<4;i++){
     try{
-      const r=await fetch(NTFY+'/'+TOPIC,{method:'POST',body});
+      const r=await fetch(NTFY+'/'+TOPIC,tok()?{method:'POST',body,headers:{Authorization:'Bearer '+tok()}}:{method:'POST',body});
       if(r.ok)return true;
       why='ntfy.sh answered '+r.status+(r.status===429?' (too many requests, wait a few seconds)':r.status===413?' (message too big)':'');
-      if(r.status===429){await new Promise(r=>setTimeout(r,3000));continue}
+      if(r.status===429){if(!isPlayer){goOffline();S.offWhy='ntfy.sh limit reached';reduce(S.st,m);saveLocal();tick();return true}break}
     }catch(e){why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)'}
     await new Promise(r=>setTimeout(r,500*(i+1)));
   }
-  if(!isPlayer&&!/429|413/.test(why)){goOffline();reduce(S.st,m);saveLocal();tick();return true}
+  if(!isPlayer&&!/413/.test(why)){goOffline();reduce(S.st,m);saveLocal();tick();return true}
   toast('Could not send: '+why);return false;
 }
 function connect(){
-  const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h');S.es=es;
+  const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h'+authQ());S.es=es;
   if(!isPlayer)setTimeout(()=>{if(!S.conn)goOffline()},4500);
   es.onopen=()=>{S.conn=true;renderConn();setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();autoPhrases();tick()},1500)};
   es.onerror=()=>{S.conn=false;renderConn()};
@@ -1690,7 +1698,8 @@ document.addEventListener('click',e=>{
   else if(a==='cueprev'||a==='cuenext'){const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+(a==='cuenext'?1:-1)+n)%n})}
   else if((a==='clearteams'||a==='newroom'||a==='finishbuzz'||a==='htreset'||a==='mclear'||a==='freshstart')&&!b.dataset.sure){const lbl=b.textContent;b.dataset.sure='1';b.textContent='Sure? Click again';setTimeout(()=>{delete b.dataset.sure;b.textContent=lbl},3000)}
   else if(a==='newroom'){lsSet('gn-room',newCode());location.reload()}
-  else if(a==='freshstart'){b.disabled=true;b.textContent='Resetting…';Promise.race([cmd('reset'),new Promise(r=>setTimeout(r,4000))]).then(()=>{try{localStorage.clear()}catch(e){}try{sessionStorage.clear()}catch(e){}try{document.cookie.split(';').forEach(c=>{document.cookie=c.split('=')[0].trim()+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}lsSet('gn-room',newCode());location.hash='';location.reload()})}
+  else if(a==='savetoken'){const v=$('ntfy-tok').value.trim();if(v&&!/^tk_[a-z0-9]{10,64}$/i.test(v)){toast('That does not look like an ntfy token (starts with tk_)');return}lsSet('gn-ntfy-token',v);toast(v?'Token saved. Reloading…':'Token removed. Reloading…');setTimeout(()=>location.reload(),700)}
+  else if(a==='freshstart'){b.disabled=true;b.textContent='Resetting…';Promise.race([cmd('reset'),new Promise(r=>setTimeout(r,4000))]).then(()=>{const tk_=tok();try{localStorage.clear()}catch(e){}if(tk_)lsSet('gn-ntfy-token',tk_);try{sessionStorage.clear()}catch(e){}try{document.cookie.split(';').forEach(c=>{document.cookie=c.split('=')[0].trim()+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}lsSet('gn-room',newCode());location.hash='';location.reload()})}
   else if(hostActs[a])hostActs[a]();
 });
 ['h-addname','home-addname'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();addTeam(id)}}));
@@ -2076,6 +2085,7 @@ document.querySelectorAll('canvas[data-fig]').forEach(cv=>{
   new ResizeObserver(go).observe(cv.parentNode);
 });
 
+{const i=$('ntfy-tok');if(i){i.value=tok();$('ntfy-st').textContent=tok()?'Pro token active. Phones get it through the QR code.':'No token: using free ntfy.sh limits.'}}
 /* rotating one-liners on the home hero */
 (function(){
   const el=$('quip'),tx=$('quip-t');let i=Math.floor(Math.random()*QUIPS.length);

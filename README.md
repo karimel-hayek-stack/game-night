@@ -45,3 +45,9 @@ The 10 picture catchphrases live in the `catchphrases/` folder (01.gif to 10.gif
 
 ## If ntfy.sh is blocked (offline mode)
 If the host screen cannot reach ntfy.sh, it switches to offline mode after about 5 seconds and shows an orange strip at the bottom. In this mode everything runs on the host screen only and is saved in that browser. Phones cannot join. Add groups by hand on the home screen (Add group), then run each game from the big screen.
+
+## ntfy Pro (higher limits)
+1. Upgrade at ntfy.sh, sign in, open Account → Access tokens → Create access token (starts with `tk_`).
+2. On the game's home screen, scroll to "ntfy Pro access token", paste it and click Save.
+3. The QR code now carries the token, so phones that scan it use your Pro limits. The token is stored only in your browser, never in this repo.
+Anyone who scans the QR code can see the token, so delete it in your ntfy account after the event.

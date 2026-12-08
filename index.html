@@ -625,7 +625,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 8 Dec offline-ready</span>
   </footer>
 </section>
 
@@ -1557,7 +1557,7 @@ async function send(m){
     }catch(e){why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)'}
     await new Promise(r=>setTimeout(r,500*(i+1)));
   }
-  if(!S.conn&&!isPlayer){goOffline();reduce(S.st,m);saveLocal();tick();return true}
+  if(!isPlayer&&!/429|413/.test(why)){goOffline();reduce(S.st,m);saveLocal();tick();return true}
   toast('Could not send: '+why);return false;
 }
 function connect(){

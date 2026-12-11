@@ -52,14 +52,5 @@ If the host screen cannot reach ntfy.sh, it switches to offline mode after about
 3. The QR code now carries the token, so phones that scan it use your Pro limits. The token is stored only in your browser, never in this repo.
 Anyone who scans the QR code can see the token, so delete it in your ntfy account after the event.
 
-## Game 6: Hidden Talent Reveal
-Open the game, expand "Rounds and photos" and add one round per talent: the talent photo, the person photo and (optionally) the name shown at the reveal. Photos are stored only in the host browser (not on GitHub, not sent to phones), so add them on the laptop you will present from.
-
-### Game 6 photos from GitHub
-Create a folder `talent/` next to `index.html` and name the photos by round:
-`01-talent.jpg`, `01-person.jpg`, `02-talent.jpg`, `02-person.jpg`, … (jpg, jpeg, png, gif or webp).
-Optional: `talent/names.txt` with one name per line, in round order, shown at the reveal.
-The game finds the rounds by itself. If the folder has photos, the upload form in the game is hidden. The repo is public, so these photos are public too.
-
 ## Team draw (Step 0)
 Home → "Open the team draw". The attendee list is built in (edit it under "Attendees", one name per line; duplicates are removed). "Pick group leaders" draws the leaders at random, "Distribute players" deals everyone else into the groups (sizes differ by at most 1). "Full screen" for the projector, "Back to games" to start. The draw is saved in that browser.

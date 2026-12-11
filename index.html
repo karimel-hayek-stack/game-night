@@ -592,7 +592,7 @@ body.player .container{padding-top:0}
       <div class="hero-copy">
         <span class="b27-eyebrow">Artefact EOY Games</span>
         <h1 class="b27-h1">Artefact EOY Games<br><span class="b27-tone">We make AI work. Tonight, we make it play.</span></h1>
-        <p class="b27-lead">Six games, one leaderboard. Register your group, play, and see who tops the year.</p>
+        <p class="b27-lead">Five games, one leaderboard. Register your group, play, and see who tops the year.</p>
         <p class="quip" id="quip" aria-live="off"><b>Tonight's disclaimer</b><span id="quip-t"></span></p>
       </div>
       <div class="hero-fig" aria-hidden="true"><canvas id="hero-fig"></canvas></div>
@@ -656,13 +656,6 @@ body.player .container{padding-top:0}
         <p>Two flights per group. Meters and centimeters add up. Paper beats gravity, sometimes.</p>
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="airplane-race">Enter distances</button></div></div>
       </article>
-      <article class="card tile">
-        <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><circle cx="160" cy="96" r="26" fill="#fff"/><circle cx="151" cy="92" r="4" fill="#0A1636"/><circle cx="169" cy="92" r="4" fill="#0A1636"/><path d="M150 104q10 10 20 0" fill="#0A1636"/><path d="M157 108q3 14 6 0" fill="#FF6436"/><path d="M160 122v40M160 132l-30-26M160 132l30-26M160 162l-18 28M160 162l18 28" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="118" cy="52" r="11" fill="#FF6436"/><circle cx="160" cy="30" r="11" fill="#fff"/><circle cx="202" cy="52" r="11" fill="#FF6436"/><path d="M128 96q-10-30 0-40M192 96q10-30 0-40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6"/><rect x="40" y="40" width="56" height="70" rx="4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><text x="68" y="88" text-anchor="middle" font-family="Spectral,serif" font-size="40" fill="#FF6436">?</text><path d="M232 150l16-8M240 170l18 2M236 130l14-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="tb"><span class="b27-meta">Game 6 · Live on phones</span>
-        <h3 class="b27-card-title">Hidden Talent Reveal</h3>
-        <p>Someone in this room can do that. Guess who on your phone, then watch the big reveal. Every correct guess scores.</p>
-        <div class="acts"><button class="b27-btn b27-btn--white" data-go="hidden-talent">Play on big screen</button></div></div>
-      </article>
     </div>
   </div>
 
@@ -696,7 +689,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 11 Dec v7 team draw</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 11 Dec v8</span>
   </footer>
 </section>
 
@@ -807,7 +800,7 @@ body.player .container{padding-top:0}
 <!-- ============ FINALE ============ -->
 <section id="v-final" hidden>
   <div class="fin">
-    <span class="b27-eyebrow">All six games played</span>
+    <span class="b27-eyebrow">All five games played</span>
     <div class="b27-meta" id="fin-head"></div>
     <div class="finimgs" id="fin-img"></div>
     <div class="finwin" id="fin-win"></div>
@@ -1532,7 +1525,7 @@ const HL=(()=>{
 const NTFY='https://ntfy.sh';
 /*REDUCER-START*/
 const DEF_SCALE=[25,18,14,10,7,4,2,1,0,0,0,0];
-const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Catchphrase'},cups:{short:'G3',name:'Build the Red Cups'},ht:{short:'G4',name:'Heads or Tails'},plane:{short:'G5',name:'Airplane Race'},talent:{short:'G6',name:'Hidden Talent Reveal'}};
+const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Catchphrase'},cups:{short:'G3',name:'Build the Red Cups'},ht:{short:'G4',name:'Heads or Tails'},plane:{short:'G5',name:'Airplane Race'}};
 const freshTal=()=>({round:0,status:'idle',ans:{},ok:{}});
 const talTally=(t,id)=>Object.values(t.ok).filter(a=>a.includes(id)).length;
 const freshHT=()=>({round:0,status:'idle',picks:{},alive:[],elim:{},result:'',note:''});
@@ -1549,7 +1542,7 @@ const ptsFor=(s,game,place)=>((s.scales[game]||[])[place-1])||0;
 function standings(s){
   const rows=Object.keys(s.teams).map(id=>{
     const per={};let total=0,wins=0;
-    for(const g in s.results){const r=s.results[g].places[id];if(r){const p=ptsFor(s,g,r.place);per[g]={place:r.place,pts:p,detail:r.detail||''};total+=p;if(r.place===1)wins++}}
+    for(const g in s.results){if(!GAMES[g])continue;const r=s.results[g].places[id];if(r){const p=ptsFor(s,g,r.place);per[g]={place:r.place,pts:p,detail:r.detail||''};total+=p;if(r.place===1)wins++}}
     return {id,name:s.teams[id].name,total,wins,per};
   });
   rows.sort((a,b)=>b.total-a.total||b.wins-a.wins||a.name.localeCompare(b.name));
@@ -1766,7 +1759,7 @@ $('splash').addEventListener('click',()=>{$('splash').hidden=true});
 function splashWatch(){
   if(isPlayer||!S.ready)return;
   const g=S.st,cur={};
-  for(const k in g.results)cur[k]=Object.keys(g.results[k].places).filter(id=>g.results[k].places[id].place===1&&g.teams[id]).sort().join(',');
+  for(const k in g.results)if(GAMES[k])cur[k]=Object.keys(g.results[k].places).filter(id=>g.results[k].places[id].place===1&&g.teams[id]).sort().join(',');
   if(S.splashSeen===undefined){S.splashSeen=cur;return}
   const prev=S.splashSeen;S.splashSeen=cur;
   for(const k in cur)if(cur[k]&&prev[k]!==cur[k]){showSplash(k,cur[k].split(','));return}
@@ -2160,7 +2153,7 @@ let podHtml='',rowsHtml='',mxKey='';
 function renderHome(){
   const g=S.st,rows=standings(g),ids=Object.keys(g.teams);
   $('home-teams').innerHTML=ids.length?ids.map(id=>`<span class="tchip">${av(g.teams[id],'sm')}${esc(g.teams[id].name)}<button data-a="del" data-id="${esc(id)}" aria-label="Remove ${esc(g.teams[id].name)}">×</button></span>`).join(''):'<span class="empty">No groups yet. Waiting for scans…</span>';
-  const played=Object.keys(g.results).length>0;
+  const played=Object.keys(g.results).some(k=>GAMES[k]);
   let pod='';
   if(played&&rows.length){
     const col=(r,cls)=>r?`<div class="pcol ${cls}">${av(g.teams[r.id],'lg')}<div class="pname">${esc(r.name)}</div><div class="ppts">${r.total} pts</div><div class="pblock">${r.place}</div></div>`:'<div class="pcol"></div>';
@@ -2245,7 +2238,7 @@ function renderJoinHT(me){
   $('hj-sub').textContent=t;
 }
 function renderLobby(me){
-  const g=S.st,rows=standings(g),mine=rows.find(r=>r.id===myId),played=Object.keys(g.results).length>0;
+  const g=S.st,rows=standings(g),mine=rows.find(r=>r.id===myId),played=Object.keys(g.results).some(k=>GAMES[k]);
   $('l-team').textContent=me.name;$('l-av').innerHTML=av(me,'sm');
   $('l-rank').textContent=played&&mine?ordn(mine.place):'–';
   $('l-pts').textContent=played&&mine?mine.total+' points':'No points yet';
@@ -2291,7 +2284,7 @@ $('j-btn').addEventListener('pointerdown',e=>{e.preventDefault();buzz()});
 $('j-btn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buzz()}});
 
 /* --- routing --- */
-const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','catchphrase':'host','buzzer':'host','red-cups':'cups','heads-or-tails':'ht','airplane-race':'plane','hidden-talent':'tal','team-draw':'draw'};
+const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','catchphrase':'host','buzzer':'host','red-cups':'cups','heads-or-tails':'ht','airplane-race':'plane','hidden-talent':'tal','team-draw':'draw'};delete ROUTES['hidden-talent'];
 const HASH={final:'final',home:'',hl:'higher-lower',host:'catchphrase',cups:'red-cups',ht:'heads-or-tails',plane:'airplane-race',tal:'hidden-talent',draw:'team-draw'};
 const TITLES={final:'Final results',hl:'Game 1 · Higher or Lower',host:'Game 2 · Catchphrase',cups:'Game 3 · Build the Red Cups',ht:'Game 4 · Heads or Tails',plane:'Game 5 · Airplane Race',tal:'Game 6 · Hidden Talent Reveal',draw:'Team draw'};
 function render(){

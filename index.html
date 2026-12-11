@@ -499,6 +499,61 @@ body.player .container{padding-top:0}
 #offl{position:fixed;left:0;right:0;bottom:0;z-index:55;background:var(--b27-orange);color:var(--b27-navy);font:500 13px/20px var(--b27-sans);padding:8px 16px;text-align:center}
 #offl[hidden]{display:none}
 
+/* game 6 */
+.talstage{gap:16px}
+.talimg{display:block;max-width:100%;max-height:56vh;object-fit:contain;border-radius:4px;margin:0 auto}
+.talcap{font:400 clamp(32px,5vw,64px)/1.05 var(--b27-serif);letter-spacing:-.02em;color:var(--b27-orange);text-align:center}
+.talcap[hidden]{display:none}
+#tal-setup summary{cursor:pointer;color:var(--b27-fg-2);font-size:14px}
+.tallist{display:grid;gap:8px;margin-top:16px}
+.talr{display:flex;align-items:center;gap:12px;box-shadow:inset 0 -1px 0 var(--b27-line);padding:8px 0}
+.talr img{width:64px;height:48px;object-fit:cover;border-radius:4px}
+.talr span{flex:1;color:var(--b27-fg-2)}
+.taladd{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;align-items:end;margin-top:24px}
+.taladd label{display:grid;gap:8px;font-size:13px;color:var(--b27-fg-2)}
+.tans{color:#fff;max-width:22ch;overflow-wrap:anywhere;text-align:right}
+.tans i{color:var(--b27-fg-2)}
+.tmark.on{background:var(--b27-orange);border-color:var(--b27-orange);color:var(--b27-navy)}
+.winrow .tname{color:#fff}
+.tname small{margin-left:8px}
+#tal-teams .tctl{gap:12px;align-items:center}
+.tjform{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%}
+.tjform[hidden]{display:none}
+.jsub.good{color:var(--b27-orange)}
+
+.ctimer{display:grid;gap:16px;justify-items:center;margin:24px 0 8px;padding:24px;box-shadow:inset 0 0 0 1px var(--b27-line)}
+.ctimer[hidden]{display:none}
+.cttime{font:400 clamp(72px,12vw,160px)/1 var(--b27-serif);letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.cttime.warn{color:var(--b27-orange)}
+.cttime.over{color:var(--b27-orange);animation:ctflash .5s steps(2) 6}
+@keyframes ctflash{50%{opacity:.2}}
+.ctbar{width:100%;max-width:640px;height:4px;background:var(--b27-line)}
+.ctbar i{display:block;height:100%;background:var(--b27-orange);transform-origin:left;transition:transform .2s linear}
+.htr{justify-content:center;margin:0}.htr select{width:auto;padding:0 12px}
+@media (prefers-reduced-motion:reduce){.cttime.over{animation:none}}
+
+.taladd[hidden]{display:none}
+
+/* team draw */
+#v-draw{padding:24px 0 48px}
+#v-draw:fullscreen{background:var(--b27-navy);padding:24px;overflow:auto}
+.drtop{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:24px}
+.drsetup{padding:16px 24px;margin-bottom:24px}
+.drsetup textarea{width:100%;height:auto;padding:12px;font:400 14px/22px var(--b27-sans);resize:vertical}
+.drgrid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:16px}
+.drg{padding:16px 20px;display:grid;gap:8px;align-content:start;min-height:0}
+.drh{display:flex;justify-content:space-between;align-items:center}
+.drc{font:500 12px/16px var(--b27-sans);color:var(--b27-fg-2)}
+.drl{font:400 clamp(20px,1.9vw,30px)/1.15 var(--b27-serif);letter-spacing:-.01em;color:#fff;min-height:1.2em}
+.drl.rolling{color:var(--b27-fg-2)}
+.drl.locked{color:var(--b27-orange)}
+.drm{list-style:none;margin:0;padding:8px 0 0;box-shadow:inset 0 1px 0 var(--b27-line);columns:2;column-gap:16px;font:400 clamp(13px,.95vw,16px)/1.5 var(--b27-sans);color:#fff}
+.drm li{break-inside:avoid;overflow-wrap:anywhere}
+.drm li.in{animation:drin .35s cubic-bezier(.16,1,.3,1)}
+@keyframes drin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:900px){.drgrid{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.drm li.in{animation:none}}
+
 </style>
 </head>
 <body class="b27-dark" data-view="home">
@@ -537,11 +592,16 @@ body.player .container{padding-top:0}
       <div class="hero-copy">
         <span class="b27-eyebrow">Artefact EOY Games</span>
         <h1 class="b27-h1">Artefact EOY Games<br><span class="b27-tone">We make AI work. Tonight, we make it play.</span></h1>
-        <p class="b27-lead">Five games, one leaderboard. Register your group, play, and see who tops the year.</p>
+        <p class="b27-lead">Six games, one leaderboard. Register your group, play, and see who tops the year.</p>
         <p class="quip" id="quip" aria-live="off"><b>Tonight's disclaimer</b><span id="quip-t"></span></p>
       </div>
       <div class="hero-fig" aria-hidden="true"><canvas id="hero-fig"></canvas></div>
     </div>
+  </div>
+
+  <div class="sec">
+    <div class="sechead"><span class="b27-eyebrow">Step 0</span><h2 class="b27-h2">Draw the teams<br><span class="b27-tone">Fate picks the leaders.</span></h2></div>
+    <div class="card freshbox"><div><p style="margin:0">Randomly pick 9 group leaders, then deal everyone else into their groups on the big screen.</p></div><button class="b27-btn b27-btn--white" data-go="team-draw">Open the team draw</button></div>
   </div>
 
   <div class="sec">
@@ -596,6 +656,13 @@ body.player .container{padding-top:0}
         <p>Two flights per group. Meters and centimeters add up. Paper beats gravity, sometimes.</p>
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="airplane-race">Enter distances</button></div></div>
       </article>
+      <article class="card tile">
+        <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><circle cx="160" cy="96" r="26" fill="#fff"/><circle cx="151" cy="92" r="4" fill="#0A1636"/><circle cx="169" cy="92" r="4" fill="#0A1636"/><path d="M150 104q10 10 20 0" fill="#0A1636"/><path d="M157 108q3 14 6 0" fill="#FF6436"/><path d="M160 122v40M160 132l-30-26M160 132l30-26M160 162l-18 28M160 162l18 28" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="118" cy="52" r="11" fill="#FF6436"/><circle cx="160" cy="30" r="11" fill="#fff"/><circle cx="202" cy="52" r="11" fill="#FF6436"/><path d="M128 96q-10-30 0-40M192 96q10-30 0-40" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 6"/><rect x="40" y="40" width="56" height="70" rx="4" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5"/><text x="68" y="88" text-anchor="middle" font-family="Spectral,serif" font-size="40" fill="#FF6436">?</text><path d="M232 150l16-8M240 170l18 2M236 130l14-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="tb"><span class="b27-meta">Game 6 · Live on phones</span>
+        <h3 class="b27-card-title">Hidden Talent Reveal</h3>
+        <p>Someone in this room can do that. Guess who on your phone, then watch the big reveal. Every correct guess scores.</p>
+        <div class="acts"><button class="b27-btn b27-btn--white" data-go="hidden-talent">Play on big screen</button></div></div>
+      </article>
     </div>
   </div>
 
@@ -629,7 +696,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 8 Dec v3 ntfy-pro</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 11 Dec v7 team draw</span>
   </footer>
 </section>
 
@@ -726,6 +793,11 @@ body.player .container{padding-top:0}
     <span class="b27-eyebrow" id="mn-eyebrow"></span>
     <h2 class="b27-h2" style="margin-top:16px" id="mn-title"></h2>
     <p id="mn-intro"></p>
+    <div id="ct" class="ctimer">
+      <div class="cttime" id="ct-time" role="timer" aria-live="off">1:30</div>
+      <div class="ctbar"><i id="ct-bar"></i></div>
+      <div class="btns" style="justify-content:center"><button class="openbtn" id="ct-go">Start 90 seconds</button><button class="mb" id="ct-reset">Reset</button></div>
+    </div>
     <div id="mn-table" class="mnwrap"></div>
     <p class="hint" id="mn-scale" style="margin:16px 0 0"></p>
     <div class="btns" style="margin-top:24px;justify-content:flex-start"><button class="primary" data-a="mawards">Add points to the leaderboard</button><button class="ghost" data-a="mclear">Clear numbers</button></div>
@@ -735,13 +807,65 @@ body.player .container{padding-top:0}
 <!-- ============ FINALE ============ -->
 <section id="v-final" hidden>
   <div class="fin">
-    <span class="b27-eyebrow">All five games played</span>
+    <span class="b27-eyebrow">All six games played</span>
     <div class="b27-meta" id="fin-head"></div>
     <div class="finimgs" id="fin-img"></div>
     <div class="finwin" id="fin-win"></div>
     <div class="b27-lead" id="fin-pts"></div>
     <div class="card lbbox" style="width:100%;text-align:left"><div id="fin-rows"></div></div>
     <div class="btns"><button class="ghost" data-go="home">Back to games</button><button class="mb" data-a="copyresults">Copy results</button></div>
+  </div>
+</section>
+
+<!-- ============ TEAM DRAW ============ -->
+<section id="v-draw" hidden>
+  <div class="drtop">
+    <div><span class="b27-eyebrow">Team draw</span><h2 class="b27-h2" style="margin:8px 0 0">Meet your groups</h2></div>
+    <div class="btns" style="margin:0">
+      <label class="row2" style="margin:0">Groups <input class="inp" id="dr-n" type="number" min="2" max="20" value="9" style="width:72px" aria-label="Number of groups"></label>
+      <button class="primary" id="dr-lead">Pick group leaders</button>
+      <button class="primary" id="dr-dist" disabled>Distribute players</button>
+      <button class="mb" id="dr-full">Full screen</button>
+      <button class="mb" id="dr-edit">Attendees</button>
+      <button class="ghost" data-go="home">Back to games</button>
+    </div>
+  </div>
+  <div id="dr-setup" class="card drsetup" hidden>
+    <p class="hint" style="margin:0 0 8px">One name per line. Duplicates are removed automatically. Saved in this browser. <b id="dr-total"></b></p>
+    <textarea class="inp" id="dr-list" rows="10" aria-label="Attendees, one per line"></textarea>
+  </div>
+  <p class="empty" id="dr-empty">Click "Pick group leaders" to start the draw.</p>
+  <div id="dr-grid" class="drgrid"></div>
+</section>
+
+<!-- ============ GAME 6: HIDDEN TALENT ============ -->
+<section id="v-tal" hidden>
+  <div class="host">
+    <div class="hleft">
+      <div class="card hstage talstage">
+        <span class="b27-eyebrow" id="tal-eyebrow"></span>
+        <img id="tal-img" class="talimg" alt="" hidden>
+        <div class="talcap" id="tal-cap" hidden></div>
+        <div id="tal-txt" class="htxt"></div>
+      </div>
+      <details class="card cp" id="tal-setup">
+        <summary class="cpedit" style="list-style:none"><span id="tal-sum">Rounds and photos</span></summary>
+        <p class="hint" style="margin:16px 0 0">Photos stay in this browser only. They are not uploaded to GitHub or sent to phones.</p>
+        <div id="tal-list" class="tallist"></div>
+        <div class="taladd" id="tal-addbox">
+          <label>1. Talent photo<input type="file" accept="image/*" id="tal-skill"></label>
+          <label>2. Person photo<input type="file" accept="image/*" id="tal-person"></label>
+          <label>Name (shown at the reveal)<input class="inp" id="tal-name" maxlength="60" placeholder="Optional"></label>
+          <button class="primary" id="tal-add" data-a="taladd">Add round</button>
+        </div>
+      </details>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h3>Groups · <span id="tal-count">0</span></h3>
+        <div id="tal-teams"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -797,6 +921,11 @@ body.player .container{padding-top:0}
       <p class="jsub" id="j-sub"></p>
       <div class="jboard" id="j-board"></div>
       <button class="ghost" id="j-rename">Change group name</button>
+    </div>
+    <div id="j-tal" class="jplay mode-wait" hidden>
+      <div class="jtop"><b id="tj-team"></b><span id="tj-round"></span></div>
+      <div id="tj-form" class="tjform"><input class="inp" id="tj-in" maxlength="80" placeholder="Who is it?" autocomplete="off" aria-label="Your answer"><button class="primary" id="tj-send" data-a="mysend">Send</button></div>
+      <p class="jsub" id="tj-sub"></p>
     </div>
     <div id="j-ht" class="jplay mode-wait" hidden>
       <div class="jtop"><b id="hj-team"></b><span id="hj-round"></span></div>
@@ -1378,11 +1507,12 @@ const HL=(()=>{
     startTurn();
   }
   function finish(){
-    const pl=rankPlaces(groups.map(g=>({id:g.id,score:g.score,tie:g.best})));
+    /* groups with 0 correct guesses get no place and no points */
+    const pl=rankPlaces(groups.filter(g=>g.score>0).map(g=>({id:g.id,score:g.score,tie:g.best})));
     const sc=S.st.scales.hl;
-    const rows=groups.map(g=>({g,place:pl[g.id]})).sort((a,b)=>a.place-b.place||a.g.name.localeCompare(b.g.name));
-    $('hl-fbody').innerHTML=rows.map(r=>`<tr class="pl${r.place}"><td class="pc">${r.place}</td><td>${esc(r.g.name)}</td><td>${r.g.rounds.join(' · ')}</td><td><b>${r.g.score}</b></td><td>${r.g.best}</td><td class="pp">+${sc[r.place-1]||0}</td></tr>`).join('');
-    finalPlaces={};groups.forEach(g=>{finalPlaces[g.id]={place:pl[g.id],detail:g.score+' correct'}});
+    const rows=groups.map(g=>({g,place:pl[g.id]})).sort((a,b)=>(a.place||99)-(b.place||99)||a.g.name.localeCompare(b.g.name));
+    $('hl-fbody').innerHTML=rows.map(r=>`<tr class="pl${r.place||0}"><td class="pc">${r.place||'–'}</td><td>${esc(r.g.name)}</td><td>${r.g.rounds.join(' · ')}</td><td><b>${r.g.score}</b></td><td>${r.g.best}</td><td class="pp">+${r.place?sc[r.place-1]||0:0}</td></tr>`).join('');
+    finalPlaces={};groups.forEach(g=>{if(pl[g.id])finalPlaces[g.id]={place:pl[g.id],detail:g.score+' correct'}});
     setPhase('final');
   }
   $('hl-hi').onclick=()=>guess('hi');$('hl-lo').onclick=()=>guess('lo');$('hl-next').onclick=nextGroup;
@@ -1402,10 +1532,12 @@ const HL=(()=>{
 const NTFY='https://ntfy.sh';
 /*REDUCER-START*/
 const DEF_SCALE=[25,18,14,10,7,4,2,1,0,0,0,0];
-const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Catchphrase'},cups:{short:'G3',name:'Build the Red Cups'},ht:{short:'G4',name:'Heads or Tails'},plane:{short:'G5',name:'Airplane Race'}};
+const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Catchphrase'},cups:{short:'G3',name:'Build the Red Cups'},ht:{short:'G4',name:'Heads or Tails'},plane:{short:'G5',name:'Airplane Race'},talent:{short:'G6',name:'Hidden Talent Reveal'}};
+const freshTal=()=>({round:0,status:'idle',ans:{},ok:{}});
+const talTally=(t,id)=>Object.values(t.ok).filter(a=>a.includes(id)).length;
 const freshHT=()=>({round:0,status:'idle',picks:{},alive:[],elim:{},result:'',note:''});
-const htScore=(h,id)=>h.elim[id]?h.elim[id]-1:3;
-const fresh=()=>({round:0,status:'idle',winnerId:'',winnerName:'',locked:[],scores:{},teams:{},note:'',active:'lobby',scales:Object.fromEntries(Object.keys(GAMES).map(k=>[k,DEF_SCALE.slice()])),results:{},phrases:[],pi:0,reveal:false,manual:{cups:{},plane:{}},pmode:'best',punit:'m',ht:freshHT()});
+const htScore=(h,id)=>h.elim[id]?h.elim[id]-1:(h.rounds||3);
+const fresh=()=>({round:0,status:'idle',winnerId:'',winnerName:'',locked:[],scores:{},teams:{},note:'',active:'lobby',scales:Object.fromEntries(Object.keys(GAMES).map(k=>[k,DEF_SCALE.slice()])),results:{},phrases:[],pi:0,reveal:false,manual:{cups:{},plane:{}},pmode:'best',punit:'m',ht:freshHT(),tal:freshTal()});
 /* competition ranking: equal (score, tie) share a place, the next place is skipped */
 function rankPlaces(entries){
   const e=entries.slice().sort((a,b)=>b.score-a.score||(b.tie||0)-(a.tie||0));
@@ -1448,10 +1580,11 @@ function reduce(s,m){
       delete s.teams[m.id];delete s.scores[m.id];s.locked=s.locked.filter(x=>x!==m.id);
       delete s.manual.cups[m.id];delete s.manual.plane[m.id];
       s.ht.alive=s.ht.alive.filter(x=>x!==m.id);delete s.ht.picks[m.id];delete s.ht.elim[m.id];
+      delete s.tal.ans[m.id];for(const r in s.tal.ok)s.tal.ok[r]=s.tal.ok[r].filter(x=>x!==m.id);
       for(const g in s.results)delete s.results[g].places[m.id];
       break}
     case 'play':{
-      if(['lobby','hl','buzz','cups','ht','plane'].includes(m.game)){s.active=m.game;if(m.game!=='buzz'){s.status='idle';s.winnerId='';s.winnerName=''}}
+      if(['lobby','hl','buzz','cups','ht','plane','talent'].includes(m.game)){s.active=m.game;if(m.game!=='buzz'){s.status='idle';s.winnerId='';s.winnerName=''}}
       break}
     case 'scale':{
       if(GAMES[m.game]&&Array.isArray(m.scale))s.scales[m.game]=Array.from({length:12},(_,i)=>{const v=Math.round(Number(m.scale[i]));return isFinite(v)?Math.min(999,Math.max(0,v)):0});
@@ -1487,7 +1620,7 @@ function reduce(s,m){
     case 'mmode':{if(m.mode==='best'||m.mode==='total')s.pmode=m.mode;break}
     case 'munit':{s.punit=String(m.unit==null?'':m.unit).trim().slice(0,6);break}
     case 'mclear':{if(s.manual[m.game])s.manual[m.game]={};break}
-    case 'htstart':{const alive=Object.keys(s.teams);s.ht={round:1,status:alive.length?'picking':'idle',picks:{},alive,elim:{},result:'',note:''};break}
+    case 'htstart':{const alive=Object.keys(s.teams);const R=Math.max(1,Math.min(10,Math.floor(Number(m.rounds))||3));s.ht={round:1,rounds:R,status:alive.length?'picking':'idle',picks:{},alive,elim:{},result:'',note:''};break}
     case 'htreset':{s.ht=freshHT();break}
     case 'pick':{const h=s.ht;if(h.status==='picking'&&(m.round===undefined||m.round===h.round)&&h.alive.includes(m.id)&&(m.side==='H'||m.side==='T'))h.picks[m.id]=m.side;break}
     case 'htflip':{
@@ -1501,8 +1634,15 @@ function reduce(s,m){
         h.status='flipped';
       }
       break}
-    case 'htnext':{const h=s.ht;if(h.status==='flipped'){if(h.round>=3||h.alive.length<=1)h.status='done';else{h.round++;h.status='picking';h.picks={};h.result='';h.note=''}}break}
-    case 'clear':{s.manual={cups:{},plane:{}};s.ht=freshHT();s.teams={};s.scores={};s.results={};s.locked=[];s.status='idle';s.winnerId='';s.winnerName='';s.note='';break}
+    case 'htnext':{const h=s.ht;if(h.status==='flipped'){if(h.round>=(h.rounds||3)||h.alive.length<=1)h.status='done';else{h.round++;h.status='picking';h.picks={};h.result='';h.note=''}}break}
+    case 'talstart':{const r=Math.floor(Number(m.round));if(r>=1){s.tal.round=r;s.tal.status='open';s.tal.ans={};s.tal.ok[r]=[]}break}
+    case 'ans':{const t=s.tal;if(t.status==='open'&&m.round===t.round&&s.teams[m.id]){const x=String(m.text==null?'':m.text).trim().slice(0,80);if(x)t.ans[m.id]=x;else delete t.ans[m.id]}break}
+    case 'talclose':{if(s.tal.status==='open')s.tal.status='closed';break}
+    case 'talmark':{const t=s.tal,a=t.ok[t.round];if(a&&(t.status==='closed'||t.status==='revealed')&&s.teams[m.id]){const i=a.indexOf(m.id);if(m.v&&i<0)a.push(m.id);if(!m.v&&i>=0)a.splice(i,1)}break}
+    case 'talreveal':{if(s.tal.status==='closed')s.tal.status='revealed';break}
+    case 'taldone':{if(s.tal.status==='revealed')s.tal.status='done';break}
+    case 'talreset':{s.tal=freshTal();break}
+    case 'clear':{s.tal=freshTal();s.manual={cups:{},plane:{}};s.ht=freshHT();s.teams={};s.scores={};s.results={};s.locked=[];s.status='idle';s.winnerId='';s.winnerName='';s.note='';break}
   }
   return s;
 }
@@ -1511,6 +1651,7 @@ function reduce(s,m){
 const av=(t,cls)=>{if(!t)return '';return t.img?`<img class="av ${cls||''}" alt="" src="data:image/jpeg;base64,${t.img}">`:`<span class="av ph ${cls||''}" aria-hidden="true">${esc((t.name||'?').trim().charAt(0).toUpperCase())}</span>`};
 const DEF_PHRASES=['In floods of tears','15 minutes of fame','Attention seeker','The cat that got the cream','The Nutty Professor','The birds and the bees','A drop in the ocean','Getting an ear full',"A wolf in sheep's clothing",'The elephant in the room'];
 const phraseImg=t=>{const i=DEF_PHRASES.indexOf(t);return i<0?'':'catchphrases/'+String(i+1).padStart(2,'0')+'.gif'};
+const DEF_PEOPLE=["Harmanaq Singh Punn", "Mouhamad Khansa", "George Hajj", "Rafay Khan", "Abdullah Humayun", "Rafic Chebaro", "Rana Talaat", "Ahmed Elkholy", "Asad Bin Ahmed", "Kathryn Thorpe", "Afzaal Hussain", "Amir Zeeshan", "Abdelrahman Al-Dabaa", "Uzair Alvie", "Rami Kawssarani", "Georgio Bazergi", "Charbel Karam", "Priyansh Bhardwaj", "Priyal Chatterjee", "Aymeric Sallet", "Lara Zbibo", "Kartik Sen", "Apurv Bajaj", "Hamza Halabi", "Deepika Kumar", "Michel Barakat", "Rafael Stille", "Tuleen Mahmoud", "Khushi Gupta", "Cheryl Houkayem", "Mohammad Mohsen", "Georgia Haibeh", "Georgette Sleiman", "Khalil Shahrour", "Cynthia Assayan", "Kamlakar Kamble", "Kumar Mohit", "Lea Beydoun", "Sharif Khan-Bennett", "Yaala Askoul", "Shrey Gaur", "Saanchi Dham", "Abhinav Aggarwal", "Helen Bradley", "Anthony Hanna", "Roland Debbane", "Anthony Cassab", "Rahul Arya", "Christelle Salame", "Yashvardhan Singh", "Omar Hallak", "Maria Akel", "Felipe Cestari", "Snigdha Amisetty", "Hassan Jachi", "Alexy Moawad", "Sean Frebes", "Assad Labaki", "Dan Saleh", "Shubham Swaraj", "Kenan Fayoumi", "Mustafa Bengali", "Mehdi Benbadis", "Ibrahim Maassarani", "Loai Hassan", "Euan Brady", "Toaa Sobeihy", "Nikolina Radicic", "Christ Naim", "Alcomet Saied", "Omar Magdy", "Andrei Dogaru", "Lada Chausova", "Naftal Mirwoba", "Francesca Plati", "Tulsi Patil", "Baptiste Rondard", "John Bugtong", "Siddhartha Mahendra", "Stephanie Khairallah", "Amir Aboufakher", "Teja Ramesh"];
 const qs=new URLSearchParams(location.search);
 const CODE_CHARS='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=()=>Array.from({length:6},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join('');
@@ -1524,7 +1665,7 @@ const TOPIC='gn-'+room;
 const tok=()=>{const t=lsGet('gn-ntfy-token')||'';return /^tk_[a-z0-9]{10,64}$/i.test(t)?t:''};
 const authQ=()=>tok()?'&auth='+btoa('Bearer '+tok()).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
 const joinUrl=()=>location.origin+location.pathname+'?room='+room+(tok()?'&k='+tok():'');
-const S={offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
+const S={htR:3,talPics:[],talLocal:[],talRepo:[],talSent:'',talIn:'',offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
 const seen=new Set();let ac=null;
 
 function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
@@ -1661,7 +1802,7 @@ const hostActs={
   phraseprev:()=>{const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi-1+n)%n})},
   phrasenext:()=>{const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+1)%n})},
   reveal:()=>cmd('reveal',{v:!S.st.reveal}),
-  htstart:()=>{if(Object.keys(S.st.teams).length<2){toast('Need at least 2 groups');return}cmd('htstart')},
+  htstart:()=>{if(Object.keys(S.st.teams).length<2){toast('Need at least 2 groups');return}cmd('htstart',{rounds:Number(($('ht-rounds')||{}).value)||3})},
   htflip:()=>{cmd('htflip',{side:Math.random()<.5?'H':'T'})},
   htnext:()=>cmd('htnext'),htreset:()=>cmd('htreset'),
   htaward:()=>{
@@ -1679,6 +1820,27 @@ const hostActs={
     cmd('result',{game,places});toast('Points added to the leaderboard');S.goFinal=1;show('home');celebrate();
   },
   mclear:()=>cmd('mclear',{game:S.view}),
+  talstart:()=>{const n=S.talPics.length;if(!n){toast('Add at least one round of photos first');return}if(Object.keys(S.st.teams).length<1){toast('No groups yet');return}cmd('talstart',{round:Math.min(n,(S.st.tal.round||0)+1)})},
+  talclose:()=>cmd('talclose'),talreveal:()=>cmd('talreveal'),
+  talnext:()=>{const t=S.st.tal;if(t.round>=S.talPics.length)cmd('taldone');else cmd('talstart',{round:t.round+1})},
+  talaward:()=>{
+    const g=S.st,ids=Object.keys(g.teams);if(!ids.length)return;
+    const pl=rankPlaces(ids.map(id=>({id,score:talTally(g.tal,id),tie:0}))),places={};
+    ids.forEach(id=>{const c=talTally(g.tal,id);places[id]={place:pl[id],detail:c+' correct'}});
+    cmd('result',{game:'talent',places});toast('Points added to the leaderboard');S.goFinal=1;show('home');celebrate();
+  },
+  talreset:()=>cmd('talreset'),
+  taladd:async()=>{
+    const fs=$('tal-skill').files[0],fp=$('tal-person').files[0];
+    if(!fs||!fp){toast('Pick both photos: the talent and the person');return}
+    const b=$('tal-add');b.disabled=true;b.textContent='Adding…';
+    try{
+      const [sk,pe]=await Promise.all([bigImg(fs),bigImg(fp)]);
+      S.talLocal.push({skill:sk,person:pe,name:$('tal-name').value.trim().slice(0,60)});talPick();
+      await talSave();$('tal-skill').value='';$('tal-person').value='';$('tal-name').value='';renderTalSetup();render();
+    }catch(e){toast('Could not use those photos')}
+    b.disabled=false;b.textContent='Add round';
+  },
   resetscores:()=>cmd('resetscores'),
   clearteams:()=>cmd('clear')
 };
@@ -1693,10 +1855,14 @@ document.addEventListener('click',e=>{
   else if(a==='addteam')addTeam(b.dataset.input||'h-addname');
   else if(a==='preset')applyPreset(b.dataset.p);
   else if(a==='htset')cmd('pick',{id,side:b.dataset.side});
+  else if(a==='talmark')cmd('talmark',{id,v:b.getAttribute('aria-pressed')!=='true'});
+  else if(a==='taldel'){S.talLocal.splice(Number(b.dataset.i),1);talPick();talSave();renderTalSetup();render()}
+  else if(a==='talup'){const i=Number(b.dataset.i);if(i>0){const x=S.talLocal.splice(i,1)[0];S.talLocal.splice(i-1,0,x);talPick();talSave();renderTalSetup();render()}}
+  else if(a==='mysend'){const v=$('tj-in').value.trim();if(!v){toast('Type an answer first');return}cmd('ans',{id:myId,round:S.st.tal.round,text:v});S.talSent=S.st.tal.round+':'+v;if(navigator.vibrate)navigator.vibrate(30);renderJoin()}
   else if(a==='htside')cmd('htflip',{side:b.dataset.side});
   else if(a==='mypick'){if(S.view==='join'&&S.st.ht.status==='picking'){if(navigator.vibrate)navigator.vibrate(30);cmd('pick',{id:myId,side:b.dataset.side,round:S.st.ht.round})}}
   else if(a==='cueprev'||a==='cuenext'){const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+(a==='cuenext'?1:-1)+n)%n})}
-  else if((a==='clearteams'||a==='newroom'||a==='finishbuzz'||a==='htreset'||a==='mclear'||a==='freshstart')&&!b.dataset.sure){const lbl=b.textContent;b.dataset.sure='1';b.textContent='Sure? Click again';setTimeout(()=>{delete b.dataset.sure;b.textContent=lbl},3000)}
+  else if((a==='clearteams'||a==='newroom'||a==='finishbuzz'||a==='htreset'||a==='mclear'||a==='freshstart'||a==='talreset'||a==='taldel')&&!b.dataset.sure){const lbl=b.textContent;b.dataset.sure='1';b.textContent='Sure? Click again';setTimeout(()=>{delete b.dataset.sure;b.textContent=lbl},3000)}
   else if(a==='newroom'){lsSet('gn-room',newCode());location.reload()}
   else if(a==='savetoken'){const v=$('ntfy-tok').value.trim();if(v&&!/^tk_[a-z0-9]{10,64}$/i.test(v)){toast('That does not look like an ntfy token (starts with tk_)');return}lsSet('gn-ntfy-token',v);toast(v?'Token saved. Reloading…':'Token removed. Reloading…');setTimeout(()=>location.reload(),700)}
   else if(a==='freshstart'){b.disabled=true;b.textContent='Resetting…';Promise.race([cmd('reset'),new Promise(r=>setTimeout(r,4000))]).then(()=>{const tk_=tok();try{localStorage.clear()}catch(e){}if(tk_)lsSet('gn-ntfy-token',tk_);try{sessionStorage.clear()}catch(e){}try{document.cookie.split(';').forEach(c=>{document.cookie=c.split('=')[0].trim()+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}lsSet('gn-room',newCode());location.hash='';location.reload()})}
@@ -1744,6 +1910,7 @@ function renderHost(){
 }
 
 /* --- Heads or Tails (game 4) --- */
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ht-rounds')S.htR=Number(e.target.value)||3});
 const HT_JOKES=["Come on, {t}, can you select already?","{t}, it is heads or tails, not a PhD thesis.","{t}, the coin is getting dizzy waiting.","Still waiting on {t}. Our GPUs are idle and judging you.","{t}, 50/50 odds. Even a language model can decide.","{t}, the coin has aged a year since this round started."];
 function htWait(){const h=S.st.ht,k=h.round+':'+h.status;if(S.htK!==k){S.htK=k;S.htT=Date.now()}return h.status==='picking'?(Date.now()-S.htT)/1000:0}
 function htNudge(names){
@@ -1765,15 +1932,15 @@ function renderHT(){
     coin.className='coin'+(h.result?' r-'+h.result:'');
     if(h.result&&!first&&!reduced&&S.view==='ht'){void coin.offsetWidth;coin.classList.add('spin-'+h.result)}
   }
-  $('ht-eyebrow').textContent=h.status==='idle'?'Game 4':done?'Final ranking':'Round '+h.round+' of 3';
+  $('ht-eyebrow').textContent=h.status==='idle'?'Game 4':done?'Final ranking':'Round '+h.round+' of '+(h.rounds||3);
   const picked=h.alive.filter(id=>h.picks[id]).length,ready=picked===h.alive.length,waitN=h.alive.filter(id=>!h.picks[id]).map(id=>g.teams[id]&&g.teams[id].name).filter(Boolean);let t='';
   htWait();const nudge=htNudge(waitN);S.htNudge=nudge;
   if(h.status==='idle'){
-    t=`<h2 class="b27-h2">Heads or Tails</h2><p>Elimination. 3 rounds. Every group picks a side on its phone. Wrong or missing picks are out.</p><button class="openbtn" data-a="htstart">Start game</button>`;
+    t=`<h2 class="b27-h2">Heads or Tails</h2><p>Elimination. Every group picks a side on its phone. Wrong or missing picks are out. Last group standing wins.</p><label class="row2 htr">Rounds <select class="inp" id="ht-rounds" aria-label="Number of rounds">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${n===(S.htR||3)?' selected':''}>${n}</option>`).join('')}</select></label><button class="openbtn" data-a="htstart">Start game</button>`;
   }else if(h.status==='picking'){
     t=`<h2 class="b27-h2">Heads or tails?</h2><p>${picked} of ${h.alive.length} group${h.alive.length===1?'':'s'} locked in.${ready?'':' Waiting for '+esc(waitN.join(', '))+'.'}</p>${nudge?`<p class="hnote nudge">${esc(nudge)}</p>`:''}<button class="openbtn" data-a="htflip" ${ready?'':'disabled'}>${ready?'Flip the coin':'Waiting for every group…'}</button><p class="hint" style="margin:0">Or call it by hand: <button class="mb" data-a="htside" data-side="H" ${ready?'':'disabled'}>Heads</button> <button class="mb" data-a="htside" data-side="T" ${ready?'':'disabled'}>Tails</button></p>`;
   }else if(h.status==='flipped'){
-    t=`<h2 class="b27-h2">It's ${h.result==='H'?'heads':'tails'}</h2>${h.alive.length===1?`<p class="hnote">${esc(g.teams[h.alive[0]].name)} is the last one standing!</p>`:''}<p class="hnote">${esc(h.note)}</p><button class="openbtn" data-a="htnext">${h.round>=3||h.alive.length<=1?(h.alive.length===1?'Crown the winner':'Final ranking'):'Next round'}</button>`;
+    t=`<h2 class="b27-h2">It's ${h.result==='H'?'heads':'tails'}</h2>${h.alive.length===1?`<p class="hnote">${esc(g.teams[h.alive[0]].name)} is the last one standing!</p>`:''}<p class="hnote">${esc(h.note)}</p><button class="openbtn" data-a="htnext">${h.round>=(h.rounds||3)||h.alive.length<=1?(h.alive.length===1?'Crown the winner':'Final ranking'):'Next round'}</button>`;
   }else{
     const rows=ids.map(id=>({id,name:g.teams[id].name,sc:htScore(h,id)}));
     const pl=rankPlaces(rows.map(r=>({id:r.id,score:r.sc,tie:0})));
@@ -1791,6 +1958,70 @@ function renderHT(){
     return `<div class="trow${alive?'':' outrow'}"><div class="tname">${esc(g.teams[id].name)}${tag}</div><div class="tctl">${pk}</div></div>`;
   }).join(''):'<p class="empty">No groups yet. Ask them to scan the code.</p>';
 }
+
+/* --- Hidden Talent Reveal (game 6): photos live only in the host's browser (IndexedDB), never on ntfy or GitHub --- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('gn-talent',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function talSave(){try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(S.talLocal,'rounds')}catch(e){toast('Could not save photos in this browser')}}
+async function talLoad(){try{const d=await idb();const q=d.transaction('kv').objectStore('kv').get('rounds');q.onsuccess=()=>{S.talLocal=Array.isArray(q.result)?q.result:[];talPick();renderTalSetup();render()}}catch(e){}}
+/* photos in the GitHub repo: talent/01-talent.jpg + talent/01-person.jpg, 02-…; names in talent/names.txt (one per line) */
+function talPick(){S.talPics=S.talRepo.length?S.talRepo:S.talLocal}
+async function talLoadRepo(){
+  if(location.protocol==='file:')return;
+  const ex=['jpg','jpeg','png','gif','webp','JPG','JPEG','PNG'];const out=[];
+  const find=async base=>{for(const e of ex){try{const r=await fetch(base+'.'+e,{method:'HEAD',cache:'no-cache'});if(r.ok)return base+'.'+e}catch(_){}}return ''};
+  let names=[];try{const r=await fetch('talent/names.txt',{cache:'no-cache'});if(r.ok)names=(await r.text()).split(/\r?\n/).map(x=>x.trim())}catch(_){}
+  for(let i=1;i<=30;i++){
+    const nn=String(i).padStart(2,'0'),sk=await find('talent/'+nn+'-talent');if(!sk)break;
+    const pe=await find('talent/'+nn+'-person');if(!pe)break;
+    out.push({skill:sk,person:pe,name:(names[i-1]||'').slice(0,60),repo:true});
+  }
+  S.talRepo=out;talPick();renderTalSetup();render();
+}
+talLoadRepo();
+function bigImg(file){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};
+    im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u;
+  });
+}
+function renderTalSetup(){
+  const el=$('tal-list');if(!el)return;
+  if(S.talRepo.length){el.innerHTML=`<p class="hint">Using ${S.talRepo.length} round${S.talRepo.length===1?'':'s'} from the GitHub folder <code>talent/</code>.</p>`+S.talRepo.map((p,i)=>`<div class="talr"><b>${i+1}</b><img src="${p.skill}" alt="Talent ${i+1}"><img src="${p.person}" alt="Person ${i+1}"><span>${esc(p.name||'(no name)')}</span></div>`).join('');$('tal-sum').textContent='Rounds and photos · '+S.talRepo.length+' from GitHub';$('tal-addbox').hidden=true;return}
+  $('tal-addbox').hidden=false;
+  el.innerHTML=S.talPics.length?S.talPics.map((p,i)=>`<div class="talr"><b>${i+1}</b><img src="${p.skill}" alt="Talent ${i+1}"><img src="${p.person}" alt="Person ${i+1}"><span>${esc(p.name||'(no name)')}</span><button class="mb" data-a="talup" data-i="${i}" ${i?'':'disabled'} aria-label="Move up">↑</button><button class="mb" data-a="taldel" data-i="${i}">Remove</button></div>`).join(''):'<p class="empty">No rounds yet. Add a talent photo and the matching person photo.</p>';
+  $('tal-sum').textContent='Rounds and photos · '+S.talPics.length+' round'+(S.talPics.length===1?'':'s');
+}
+function renderTal(){
+  const g=S.st,t=g.tal,ids=Object.keys(g.teams),n=S.talPics.length,p=S.talPics[t.round-1];
+  const st=t.status,ans=t.ans,ok=t.ok[t.round]||[];
+  $('tal-eyebrow').textContent=st==='idle'?'Game 6':st==='done'?'Final ranking':'Round '+t.round+' of '+Math.max(n,t.round);
+  const img=$('tal-img'),showP=st==='revealed',src=p?(showP?p.person:p.skill):'';
+  img.hidden=!src||st==='idle'||st==='done';if(src&&img.getAttribute('src')!==src)img.src=src;
+  $('tal-cap').textContent=showP&&p?(p.name?'It was '+p.name+'!':'Surprise!'):'';
+  $('tal-cap').hidden=!(showP&&p);
+  const got=ids.filter(id=>ans[id]).length;let h='';
+  if(st==='idle')h=`<h2 class="b27-h2">Hidden Talent Reveal</h2><p>${n?n+' round'+(n===1?'':'s')+' ready.':'Add the photos in "Rounds and photos" below first.'} Groups type who they think it is. You mark every correct guess, then reveal the person.</p><button class="openbtn" data-a="talstart" ${n?'':'disabled'}>Start round 1</button>`;
+  else if(st==='open')h=`<h2 class="b27-h2">Who has this hidden talent?</h2><p>${got} of ${ids.length} group${ids.length===1?'':'s'} answered. Type your guess on your phone.</p><button class="openbtn" data-a="talclose">Close answers</button>`;
+  else if(st==='closed')h=`<p>Answers are in. Mark the correct ones on the right, then reveal.</p><button class="openbtn" data-a="talreveal">Reveal the person</button>`;
+  else if(st==='revealed')h=`<p>${ok.length?ok.length+' group'+(ok.length===1?'':'s')+' got it: '+esc(ok.map(id=>g.teams[id]?g.teams[id].name:'').join(', ')):'Nobody got it. You can still mark winners on the right.'}</p><button class="openbtn" data-a="talnext">${t.round>=n?'Final ranking':'Next round'}</button>`;
+  else{
+    const rows=ids.map(id=>({id,name:g.teams[id].name,c:talTally(t,id)}));
+    const pl=rankPlaces(rows.map(r=>({id:r.id,score:r.c,tie:0})));rows.sort((a,b)=>pl[a.id]-pl[b.id]||a.name.localeCompare(b.name));
+    h=`<h2 class="b27-h2">Talent scouts of the year</h2><table class="mxt fin"><thead><tr><th>Place</th><th>Group</th><th>Correct</th><th>Points</th></tr></thead><tbody>${rows.map(r=>`<tr class="pl${pl[r.id]}"><td class="pc">${pl[r.id]}</td><td>${esc(r.name)}</td><td>${r.c}</td><td class="pp">+${ptsFor(g,'talent',pl[r.id])}</td></tr>`).join('')}</tbody></table><div class="btns"><button class="primary" data-a="talaward">Add points to the leaderboard</button><button class="ghost" data-a="talreset">Play again</button></div>`;
+  }
+  if(h!==S.talH){S.talH=h;$('tal-txt').innerHTML=h}
+  const showA=st==='closed'||st==='revealed';
+  $('tal-count').textContent=ids.length;
+  $('tal-teams').innerHTML=ids.length?ids.map(id=>{
+    const on=ok.includes(id),a=ans[id],tot=talTally(t,id);
+    let mid=st==='open'?(a?'<span class="pk ok">answered</span>':'<span class="pk">…</span>'):showA?`<span class="tans">${a?esc(a):'<i>no answer</i>'}</span>`:'';
+    const btn=showA?`<button class="mb tmark${on?' on':''}" data-a="talmark" data-id="${esc(id)}" aria-pressed="${on}">${on?'✓ Correct':'Mark correct'}</button>`:'';
+    return `<div class="trow${on?' winrow':''}"><div class="tname">${av(g.teams[id],'sm')}${esc(g.teams[id].name)}<small>${tot} pt${tot===1?'':'s'}</small></div><div class="tctl">${mid}${btn}</div></div>`;
+  }).join(''):'<p class="empty">No groups yet.</p>';
+}
+talLoad();
+$('tj-in').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('tj-send').click()}});
 
 /* --- manual games: Build the Red Cups (3), Airplane Race (5) --- */
 function renderManual(){
@@ -1818,6 +2049,7 @@ function renderManual(){
   $('mn-eyebrow').textContent=GAMES[game].short.replace('G','Game ');
   $('mn-title').textContent=GAMES[game].name;
   $('mn-intro').textContent=isP?'Two rounds. Enter meters and centimeters for each flight. The distances add up, the longest total wins.':'Offline game. Enter how many red cups each group built. The highest number wins.';
+  $('ct').hidden=isP;
   $('mn-scale').textContent='Points: '+Array.from({length:Math.min(8,Math.max(3,ids.length))},(_,i)=>ordn(i+1)+' '+(g.scales[game][i]||0)).join(' · ');
 }
 const mnTimers={},mnPending={};
@@ -1832,6 +2064,76 @@ $('mn-table').addEventListener('input',e=>{
     cmd('mset',{game,id,v});
   },350);
 });
+
+/* --- Red Cups timer (host only, 90 s, horn at the end) --- */
+const CT={len:90,left:90,end:0,run:false,iv:0,lastBeep:-1};
+function ctShow(){const s=Math.max(0,Math.ceil(CT.left)),el=$('ct-time');el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  el.classList.toggle('warn',CT.run&&s<=10);el.classList.toggle('over',!CT.run&&s===0);
+  $('ct-go').textContent=CT.run?'Pause':(CT.left<CT.len&&CT.left>0?'Resume':'Start 90 seconds');
+  $('ct-bar').style.transform='scaleX('+(CT.left/CT.len)+')'}
+function ctHorn(){ensureAudio();if(!ac)return;[0,.5,1].forEach(w=>{tone(220,.45,'sawtooth',.35,w);tone(277,.45,'square',.2,w)});tone(330,1.2,'sawtooth',.35,1.5);tone(415,1.2,'square',.2,1.5)}
+function ctTick(){CT.left=(CT.end-Date.now())/1000;const s=Math.ceil(CT.left);
+  if(s<=5&&s>0&&s!==CT.lastBeep){CT.lastBeep=s;ensureAudio();tone(880,.12,'sine',.25,0)}
+  if(CT.left<=0){CT.left=0;CT.run=false;clearInterval(CT.iv);ctHorn();toast("Time's up! Hands off the cups.");if(navigator.vibrate)navigator.vibrate([300,100,300])}
+  ctShow()}
+function ctToggle(){ensureAudio();if(CT.run){CT.run=false;clearInterval(CT.iv);CT.left=(CT.end-Date.now())/1000}else{if(CT.left<=0)CT.left=CT.len;CT.end=Date.now()+CT.left*1000;CT.run=true;CT.lastBeep=-1;clearInterval(CT.iv);CT.iv=setInterval(ctTick,200);tone(660,.15,'sine',.25,0)}ctShow()}
+function ctReset(){CT.run=false;clearInterval(CT.iv);CT.left=CT.len;ctShow()}
+$('ct-go').addEventListener('click',ctToggle);$('ct-reset').addEventListener('click',ctReset);ctShow();
+
+/* --- Team draw (host only, saved in this browser) --- */
+const DR={busy:false,timer:0};
+const drPeople=()=>{const l=$('dr-list').value.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);return [...new Set(l)]};
+const drGet=()=>{try{return JSON.parse(lsGet('gn-draw')||'null')||{leaders:[],groups:[]}}catch(e){return{leaders:[],groups:[]}}};
+const drSet=d=>lsSet('gn-draw',JSON.stringify(d));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function drCount(){const n=Math.floor(Number($('dr-n').value));return Math.max(2,Math.min(20,n||9))}
+function drRender(){
+  const d=drGet(),n=d.leaders.length;
+  const ppl=drPeople();$('dr-total').textContent=ppl.length+' people';
+  $('dr-grid').style.setProperty('--cols',n>12?4:n>4?3:n||3);
+  $('dr-grid').innerHTML=d.leaders.map((L,i)=>`<div class="card drg" data-g="${i}"><div class="drh"><span class="b27-meta">Group ${i+1}</span><span class="drc">${1+((d.groups[i]||[]).length)}</span></div><div class="drl" id="drl-${i}">${esc(L)}</div><ul class="drm">${(d.groups[i]||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('dr-empty').hidden=!!n;
+  $('dr-dist').disabled=!n||DR.busy;$('dr-lead').disabled=DR.busy;
+  $('dr-dist').textContent=d.groups.some(g=>g&&g.length)?'Redistribute players':'Distribute players';
+}
+async function drPickLeaders(){
+  const ppl=drPeople(),n=drCount();
+  if(ppl.length<n){toast('Need at least '+n+' people');return}
+  lsSet('gn-people',$('dr-list').value);
+  const leaders=shuffle(ppl).slice(0,n);
+  drSet({leaders:leaders.map(()=>'…'),groups:[]});DR.busy=true;drRender();
+  for(let i=0;i<n;i++){
+    const el=$('drl-'+i);el.classList.add('rolling');
+    if(!reduced){for(let k=0;k<10;k++){el.textContent=ppl[Math.floor(Math.random()*ppl.length)];await new Promise(r=>setTimeout(r,40+k*6))}}
+    el.textContent=leaders[i];el.classList.remove('rolling');el.classList.add('locked');
+    if(S.sound!==false){ensureAudio();tone(520+i*40,.12,'sine',.2,0)}
+  }
+  drSet({leaders,groups:leaders.map(()=>[])});DR.busy=false;drRender();celebrate();
+}
+async function drDistribute(){
+  const d=drGet();if(!d.leaders.length)return;
+  const rest=shuffle(drPeople().filter(p=>!d.leaders.includes(p)));
+  const groups=d.leaders.map(()=>[]);
+  /* round-robin from a random start keeps sizes within 1 of each other */
+  const off=Math.floor(Math.random()*groups.length);
+  rest.forEach((p,i)=>groups[(i+off)%groups.length].push(p));
+  drSet({leaders:d.leaders,groups:d.leaders.map(()=>[])});DR.busy=true;drRender();
+  const lists=[...document.querySelectorAll('#dr-grid .drm')],counts=[...document.querySelectorAll('#dr-grid .drc')];
+  const order=[];const mx=Math.max(...groups.map(g=>g.length));
+  for(let r=0;r<mx;r++)groups.forEach((g,i)=>{if(g[r])order.push([i,g[r]])});
+  for(const [i,p] of order){
+    const li=document.createElement('li');li.textContent=p;li.className='in';lists[i].appendChild(li);
+    counts[i].textContent=lists[i].children.length+1;
+    if(!reduced)await new Promise(r=>setTimeout(r,70));
+  }
+  drSet({leaders:d.leaders,groups});DR.busy=false;drRender();celebrate();
+}
+$('dr-lead').addEventListener('click',()=>{const d=drGet();if(d.leaders.length&&!$('dr-lead').dataset.sure){$('dr-lead').dataset.sure='1';$('dr-lead').textContent='Sure? Click again';setTimeout(()=>{delete $('dr-lead').dataset.sure;drRender();$('dr-lead').textContent='Pick group leaders'},2500);return}delete $('dr-lead').dataset.sure;$('dr-lead').textContent='Pick group leaders';drPickLeaders()});
+$('dr-dist').addEventListener('click',drDistribute);
+$('dr-full').addEventListener('click',()=>{const el=$('v-draw');try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()}catch(e){}});
+$('dr-edit').addEventListener('click',()=>{$('dr-setup').hidden=!$('dr-setup').hidden});
+$('dr-list').addEventListener('input',()=>{lsSet('gn-people',$('dr-list').value);drRender()});
+$('dr-list').value=lsGet('gn-people')||DEF_PEOPLE.join('\n');drRender();
 
 /* --- describer card (private phone page for Catchphrase) --- */
 const allDone=g=>Object.keys(GAMES).every(k=>g.results[k]);
@@ -1900,8 +2202,9 @@ const MODES={wait:['WAIT','Buffering. The host has not opened the buzzers.'],rea
 function renderJoin(){
   const me=S.st.teams[myId],editing=$('j-form').dataset.edit==='1',g=S.st;
   $('j-form').hidden=!!me&&!editing;
-  const buzzOn=!!me&&!editing&&g.active==='buzz',htOn=!!me&&!editing&&g.active==='ht',lobbyOn=!!me&&!editing&&!buzzOn&&!htOn;
-  $('j-play').hidden=!buzzOn;$('j-lobby').hidden=!lobbyOn;$('j-ht').hidden=!htOn;
+  const buzzOn=!!me&&!editing&&g.active==='buzz',htOn=!!me&&!editing&&g.active==='ht',talOn=!!me&&!editing&&g.active==='talent',lobbyOn=!!me&&!editing&&!buzzOn&&!htOn&&!talOn;
+  $('j-play').hidden=!buzzOn;$('j-lobby').hidden=!lobbyOn;$('j-ht').hidden=!htOn;$('j-tal').hidden=!talOn;
+  if(talOn&&me)renderJoinTal(me);
   if(!me)return;
   if(lobbyOn)renderLobby(me);
   if(htOn)renderJoinHT(me);
@@ -1916,16 +2219,29 @@ function renderJoin(){
   const bd=$('j-board');bd.innerHTML='';
   rows.forEach(id=>{const d=document.createElement('div');if(id===myId)d.className='me';const x=document.createElement('span'),y=document.createElement('span');x.textContent=g.teams[id].name;y.textContent=g.scores[id]||0;d.append(x,y);bd.appendChild(d)});
 }
+function renderJoinTal(me){
+  const t=S.st.tal,mine=t.ans[myId],ok=(t.ok[t.round]||[]).includes(myId),inp=$('tj-in');
+  $('tj-team').textContent=me.name;$('tj-round').textContent=t.round&&t.status!=='done'?'Round '+t.round:'';
+  const open=t.status==='open';
+  if(S.talIn!==t.round+':'+t.status){S.talIn=t.round+':'+t.status;if(open&&document.activeElement!==inp)inp.value=mine||''}
+  inp.disabled=!open;$('tj-send').disabled=!open;$('tj-form').hidden=!open;
+  let m='The host has not started this game yet. Look at the big screen.';
+  if(open)m=mine?'Sent: "'+mine+'". You can change it until the host closes answers.':'Look at the photo on the big screen. Who is it? Type a name and send.';
+  else if(t.status==='closed')m=mine?'Answers closed. You said "'+mine+'". Fingers crossed.':'Answers closed. No answer from your group this time.';
+  else if(t.status==='revealed')m=ok?'You got it! +1 for '+me.name+'.':'Not this time. The real talent is on the big screen.';
+  else if(t.status==='done')m='That was the last round. Watch the big screen for the ranking.';
+  $('tj-sub').textContent=m;$('tj-sub').classList.toggle('good',t.status==='revealed'&&ok);
+}
 function renderJoinHT(me){
   const h=S.st.ht,alive=h.alive.includes(myId),out=h.elim[myId],mine=h.picks[myId];
   $('hj-team').textContent=me.name;
-  $('hj-round').textContent=h.status==='idle'?'':h.status==='done'?'Final':'Round '+h.round+' of 3';
+  $('hj-round').textContent=h.status==='idle'?'':h.status==='done'?'Final':'Round '+h.round+' of '+(h.rounds||3);
   const can=h.status==='picking'&&alive;
   document.querySelectorAll('#hj-btns [data-side]').forEach(b=>{b.disabled=!can;b.classList.toggle('on',mine===b.dataset.side)});
   let t='The host has not started the coin game yet.';
   if(h.status==='picking')t=alive?(mine?'Locked in. You can still change until the flip.':(htNudge([me.name])||'Pick heads or tails. Your whole group, one answer.')):'You are out (round '+out+'). Watch the big screen.';
   else if(h.status==='flipped')t=(h.result==='H'?'Heads. ':'Tails. ')+(alive?(mine===h.result?'You called it. You are through.':'Nobody called it. You are through.'):'Out in round '+out+'.');
-  else if(h.status==='done')t=alive?'You survived all 3 rounds.':'Game over. You were out in round '+out+'.';
+  else if(h.status==='done')t=alive?(h.alive.length===1?'Last group standing. You win!':'You survived all '+(h.rounds||3)+' rounds.'):'Game over. You were out in round '+out+'.';
   $('hj-sub').textContent=t;
 }
 function renderLobby(me){
@@ -1933,7 +2249,7 @@ function renderLobby(me){
   $('l-team').textContent=me.name;$('l-av').innerHTML=av(me,'sm');
   $('l-rank').textContent=played&&mine?ordn(mine.place):'–';
   $('l-pts').textContent=played&&mine?mine.total+' points':'No points yet';
-  $('l-sub').textContent=g.active==='hl'?'Higher or Lower is on the big screen. Eyes up!':g.active==='cups'?'Build the Red Cups is on. Stack fast. The host counts the cups.':g.active==='plane'?'Airplane Race is on. Fly far. The host measures.':allDone(g)?'All games played! Look at the big screen for the winner.':'You are in. Waiting for the host to start the next game. '+LOBBY_QUIPS[(Object.keys(g.results).length+Object.keys(g.teams).length)%LOBBY_QUIPS.length];
+  $('l-sub').textContent=g.active==='hl'?'Higher or Lower is on the big screen. Eyes up!':g.active==='cups'?'Build the Red Cups is on. Stack fast. The host counts the cups.':g.active==='talent'?'Hidden Talent Reveal is on.':g.active==='plane'?'Airplane Race is on. Fly far. The host measures.':allDone(g)?'All games played! Look at the big screen for the winner.':'You are in. Waiting for the host to start the next game. '+LOBBY_QUIPS[(Object.keys(g.results).length+Object.keys(g.teams).length)%LOBBY_QUIPS.length];
   const bd=$('l-board');bd.innerHTML='';
   rows.slice(0,8).forEach(r=>{const d=document.createElement('div');if(r.id===myId)d.className='me';const x=document.createElement('span'),y=document.createElement('span');x.textContent=r.place+'. '+r.name;y.textContent=r.total;d.append(x,y);bd.appendChild(d)});
 }
@@ -1975,22 +2291,22 @@ $('j-btn').addEventListener('pointerdown',e=>{e.preventDefault();buzz()});
 $('j-btn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buzz()}});
 
 /* --- routing --- */
-const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','catchphrase':'host','buzzer':'host','red-cups':'cups','heads-or-tails':'ht','airplane-race':'plane'};
-const HASH={final:'final',home:'',hl:'higher-lower',host:'catchphrase',cups:'red-cups',ht:'heads-or-tails',plane:'airplane-race'};
-const TITLES={final:'Final results',hl:'Game 1 · Higher or Lower',host:'Game 2 · Catchphrase',cups:'Game 3 · Build the Red Cups',ht:'Game 4 · Heads or Tails',plane:'Game 5 · Airplane Race'};
+const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','catchphrase':'host','buzzer':'host','red-cups':'cups','heads-or-tails':'ht','airplane-race':'plane','hidden-talent':'tal','team-draw':'draw'};
+const HASH={final:'final',home:'',hl:'higher-lower',host:'catchphrase',cups:'red-cups',ht:'heads-or-tails',plane:'airplane-race',tal:'hidden-talent',draw:'team-draw'};
+const TITLES={final:'Final results',hl:'Game 1 · Higher or Lower',host:'Game 2 · Catchphrase',cups:'Game 3 · Build the Red Cups',ht:'Game 4 · Heads or Tails',plane:'Game 5 · Airplane Race',tal:'Game 6 · Hidden Talent Reveal',draw:'Team draw'};
 function render(){
   if(S.view==='host')renderHost();
   else{
     $('alarm').classList.remove('on');
     const v=S.view;
-    if(v==='join')renderJoin();else if(v==='hl')HL.refresh();else if(v==='ht')renderHT();
+    if(v==='join')renderJoin();else if(v==='hl')HL.refresh();else if(v==='ht')renderHT();else if(v==='tal')renderTal();else if(v==='draw')drRender();
     else if(v==='final')renderFinal();else if(v==='cups'||v==='plane')renderManual();else if(v==='cue')renderCue();else renderHome();
   }
 }
 function syncActive(){
   /* the host tells phones which game is on, so they show the buzzer or the lobby */
   if(isPlayer||!S.ready)return;
-  const want={host:'buzz',hl:'hl',cups:'cups',ht:'ht',plane:'plane'}[S.view]||'lobby';
+  const want={host:'buzz',hl:'hl',cups:'cups',ht:'ht',plane:'plane',tal:'talent'}[S.view]||'lobby';
   if(S.st.active===want){S.sentActive=null;return}
   if(S.sentActive!==want){S.sentActive=want;cmd('play',{game:want})}
 }
@@ -1999,8 +2315,8 @@ function show(name){
   try{if(v!=='join'){const h=HASH[v];if(location.hash.slice(1)!==h)location.hash=h}}catch(e){}
   document.body.dataset.view=v;
   const sec=(v==='cups'||v==='plane')?'manual':v;
-  ['home','hl','host','join','manual','ht','cue','final'].forEach(x=>$('v-'+x).hidden=x!==sec);
-  $('bar').hidden=!(v==='final'||v==='hl'||v==='host'||v==='cups'||v==='ht'||v==='plane');$('barTitle').textContent=TITLES[v]||'';
+  ['home','hl','host','join','manual','ht','cue','final','tal','draw'].forEach(x=>$('v-'+x).hidden=x!==sec);
+  $('bar').hidden=!(v==='draw'||v==='tal'||v==='final'||v==='hl'||v==='host'||v==='cups'||v==='ht'||v==='plane');$('barTitle').textContent=TITLES[v]||'';
   if(v==='home'||v==='host'||v==='ht')drawAllQR();
   if(v==='join'){const nm=lsGet('gn-team-name-'+room);if(nm&&!$('j-name').value)$('j-name').value=nm}
   window.scrollTo(0,0);renderConn();if(v==='hl')HL.enter();tick();

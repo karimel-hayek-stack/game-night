@@ -579,6 +579,8 @@ body.player .container{padding-top:0}
 .wheelbox .hub{position:absolute;inset:0;pointer-events:none}
 #wof-spin:disabled{opacity:.35;cursor:default}
 
+.nettest{white-space:pre-wrap;font:400 13px/20px ui-monospace,monospace;color:var(--b27-fg);margin:12px 0 0}
+
 </style>
 </head>
 <body class="b27-dark" data-view="home">
@@ -702,12 +704,13 @@ body.player .container{padding-top:0}
     <div class="card freshbox" style="margin-top:16px">
       <div><h3 class="b27-h3" style="margin:0 0 8px">ntfy Pro access token</h3><p class="hint" style="margin:0">Paste a token from ntfy.sh → Account → Access tokens (starts with tk_). It is saved in this browser only, never in GitHub, and added to the QR code so phones use your Pro limits. <span id="ntfy-st"></span></p></div>
       <div class="row2" style="margin:0"><input class="inp" id="ntfy-tok" placeholder="tk_…" autocomplete="off" style="width:260px" aria-label="ntfy access token"><button class="mb" data-a="savetoken">Save</button></div>
+      <div style="flex-basis:100%"><button class="mb" data-a="nettest">Test connection</button><pre id="nettest-out" class="nettest"></pre></div>
     </div>
   </div>
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v12</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v13</span>
   </footer>
 </section>
 
@@ -1887,6 +1890,15 @@ document.addEventListener('click',e=>{
   else if(a==='cueprev'||a==='cuenext'){const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+(a==='cuenext'?1:-1)+n)%n})}
   else if((a==='clearteams'||a==='newroom'||a==='finishbuzz'||a==='htreset'||a==='mclear'||a==='freshstart'||a==='talreset'||a==='taldel')&&!b.dataset.sure){const lbl=b.textContent;b.dataset.sure='1';b.textContent='Sure? Click again';setTimeout(()=>{delete b.dataset.sure;b.textContent=lbl},3000)}
   else if(a==='newroom'){lsSet('gn-room',newCode());location.reload()}
+  else if(a==='nettest'){const o=$('nettest-out');o.textContent='Testing…';(async()=>{
+    const L=[];const t=tok();const topic='gn-test-'+Math.random().toString(36).slice(2,8);
+    const tryP=async(lbl,h)=>{try{const r=await fetch(NTFY+'/'+topic,{method:'POST',body:'{"t":"ping"}',headers:h||{}});let b='';try{b=(await r.text()).slice(0,160)}catch(_){}L.push(lbl+': '+r.status+(r.ok?' OK':' '+b))}catch(e){L.push(lbl+': no connection ('+(e&&e.message||e)+')')}o.textContent=L.join('\n')};
+    L.push('Token saved: '+(t?t.slice(0,6)+'…'+t.slice(-4):'none'));
+    await tryP('Send without token');
+    if(t)await tryP('Send with token',{Authorization:'Bearer '+t});
+    await new Promise(res=>{let done=false;const es=new EventSource(NTFY+'/'+topic+'/sse'+(t?'?'+authQ().slice(1):''));const fin=m=>{if(done)return;done=true;try{es.close()}catch(_){}L.push('Live connection'+(t?' with token':'')+': '+m);o.textContent=L.join('\n');res()};es.onopen=()=>fin('OK');es.onerror=()=>fin('FAILED');setTimeout(()=>fin('timeout'),6000)});
+    L.push('Room: '+room+' · offline mode: '+(S.offline?'ON':'off'));o.textContent=L.join('\n');
+  })()}
   else if(a==='savetoken'){const v=$('ntfy-tok').value.trim();if(v&&!/^tk_[a-z0-9]{10,64}$/i.test(v)){toast('That does not look like an ntfy token (starts with tk_)');return}lsSet('gn-ntfy-token',v);toast(v?'Token saved. Reloading…':'Token removed. Reloading…');setTimeout(()=>location.reload(),700)}
   else if(a==='freshstart'){b.disabled=true;b.textContent='Resetting…';Promise.race([cmd('reset'),new Promise(r=>setTimeout(r,4000))]).then(()=>{const tk_=tok();try{localStorage.clear()}catch(e){}if(tk_)lsSet('gn-ntfy-token',tk_);try{sessionStorage.clear()}catch(e){}try{document.cookie.split(';').forEach(c=>{document.cookie=c.split('=')[0].trim()+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}lsSet('gn-room',newCode());location.hash='';location.reload()})}
   else if(hostActs[a])hostActs[a]();

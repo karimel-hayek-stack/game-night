@@ -554,6 +554,31 @@ body.player .container{padding-top:0}
 @media (max-width:900px){.drgrid{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){.drm li.in{animation:none}}
 
+/* wheel of fortune */
+.wof{padding:24px;display:grid;gap:16px}
+.wofhead{display:flex;justify-content:space-between}
+.wofval{color:var(--b27-orange)!important;font-size:14px!important}
+.wofmain{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:32px;align-items:center}
+.wheelbox{position:relative;aspect-ratio:1}
+.wheelbox svg{width:100%;height:100%;display:block}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--b27-orange);z-index:2}
+.board{display:grid;gap:6px}
+.wrow{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
+.wt{aspect-ratio:3/4;border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;font:400 clamp(18px,2.6vw,42px)/1 var(--b27-serif);color:var(--b27-navy)}
+.wt.e{background:transparent;box-shadow:inset 0 0 0 1px var(--b27-line)}
+.wt.on{animation:wtflip .45s cubic-bezier(.16,1,.3,1)}
+@keyframes wtflip{from{transform:rotateY(90deg);background:var(--b27-orange)}to{transform:none}}
+.wofcat{text-align:center;font:400 clamp(20px,2vw,28px)/1.2 var(--b27-serif);margin-top:8px}
+#wof-left{text-align:center}
+.wofctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.wofpaused{color:var(--b27-fg-2);display:flex;gap:8px;align-items:center}
+.wofpaused[hidden],#wof-resume[hidden]{display:none}
+@media (max-width:900px){.wofmain{grid-template-columns:1fr}.wheelbox{max-width:220px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.wt.on{animation:none}}
+
+.wheelbox .hub{position:absolute;inset:0;pointer-events:none}
+#wof-spin:disabled{opacity:.35;cursor:default}
+
 </style>
 </head>
 <body class="b27-dark" data-view="home">
@@ -592,7 +617,7 @@ body.player .container{padding-top:0}
       <div class="hero-copy">
         <span class="b27-eyebrow">Artefact EOY Games</span>
         <h1 class="b27-h1">Artefact EOY Games<br><span class="b27-tone">We make AI work. Tonight, we make it play.</span></h1>
-        <p class="b27-lead">Five games, one leaderboard. Register your group, play, and see who tops the year.</p>
+        <p class="b27-lead">Four games, one leaderboard. Register your group, play, and see who tops the year.</p>
         <p class="quip" id="quip" aria-live="off"><b>Tonight's disclaimer</b><span id="quip-t"></span></p>
       </div>
       <div class="hero-fig" aria-hidden="true"><canvas id="hero-fig"></canvas></div>
@@ -629,29 +654,22 @@ body.player .container{padding-top:0}
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="higher-lower">Play on this screen</button></div></div>
       </article>
       <article class="card tile">
-        <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><path d="M60 40h150a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14h-90l-30 26v-26H60a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="105" cy="78" r="9" fill="#0A1636"/><circle cx="165" cy="78" r="9" fill="#0A1636"/><circle cx="108" cy="80" r="3" fill="#fff"/><circle cx="168" cy="80" r="3" fill="#fff"/><ellipse cx="135" cy="104" rx="14" ry="10" fill="#0A1636"/><path d="M92 62l24-6M178 56l24 6" stroke="#0A1636" stroke-width="4" stroke-linecap="round"/><path d="M232 50q8 10 0 18" fill="none" stroke="#fff" stroke-width="3"/><path d="M246 40q14 18 0 36" fill="none" stroke="#fff" stroke-width="3"/><circle cx="238" cy="150" r="30" fill="#FF6436"/><circle cx="238" cy="150" r="20" fill="none" stroke="#0A1636" stroke-width="3"/><text x="238" y="158" text-anchor="middle" font-family="Geist,sans-serif" font-weight="500" font-size="14" fill="#0A1636">BZZT</text><path d="M200 122l-12-12M276 122l12-12M238 112v-16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><g transform="rotate(-14 120 104)"><circle cx="120" cy="104" r="78" fill="#fff"/><g stroke="#0A1636" stroke-width="3"><path d="M120 26v156M42 104h156M65 49l110 110M175 49L65 159"/></g><path d="M120 104L120 26A78 78 0 0 1 175 49z" fill="#FF6436"/><circle cx="120" cy="104" r="26" fill="#fff" stroke="#0A1636" stroke-width="3"/><circle cx="111" cy="98" r="4" fill="#0A1636"/><circle cx="129" cy="98" r="4" fill="#0A1636"/><path d="M109 110q11 10 22 0" fill="none" stroke="#0A1636" stroke-width="3" stroke-linecap="round"/></g><path d="M120 14l-10 18h20z" fill="#FF6436"/><g font-family="Spectral,serif" font-size="26" fill="#0A1636"><rect x="212" y="58" width="30" height="38" fill="#fff"/><text x="227" y="86" text-anchor="middle">A</text><rect x="246" y="58" width="30" height="38" fill="#fff"/><rect x="280" y="58" width="30" height="38" fill="#fff"/><text x="295" y="86" text-anchor="middle">I</text><rect x="212" y="102" width="30" height="38" fill="#fff"/><rect x="246" y="102" width="30" height="38" fill="#fff"/><text x="261" y="130" text-anchor="middle">W</text><rect x="280" y="102" width="30" height="38" fill="#fff"/></g><path d="M220 160l10-8M250 170l4-12M284 162l-8-10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="tb"><span class="b27-meta">Game 2 · Live buzzers</span>
-        <h3 class="b27-card-title">Catchphrase</h3>
-        <p>Describe it without saying it. Slam the buzzer. Wrong answer? Sit in the naughty corner.</p>
-        <div class="acts"><button class="b27-btn b27-btn--white" data-go="catchphrase">Host on big screen</button></div></div>
-      </article>
-      <article class="card tile">
-        <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><g fill="#FF6436"><path d="M100 150h50l-6 36h-38z" transform="translate(-30 -8)"/><path d="M100 150h50l-6 36h-38z" transform="translate(30 -8)"/><path d="M100 150h50l-6 36h-38z" transform="translate(90 -8)"/><path d="M100 150h50l-6 36h-38z" transform="translate(0 -56) translate(0 0)" /><path d="M100 150h50l-6 36h-38z" transform="translate(60 -56)"/></g><g transform="rotate(14 160 40)"><path d="M135 30h50l-6 36h-38z" fill="#FF6436"/></g><path d="M160 12l-4 10 8 0-4 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="143" cy="150" r="5" fill="#0A1636"/><circle cx="173" cy="150" r="5" fill="#0A1636"/><path d="M142 164q16-10 32 0" fill="none" stroke="#0A1636" stroke-width="3" stroke-linecap="round"/><path d="M196 132q4 8 0 12-4-4 0-12z" fill="#fff"/><path d="M60 150l-14-6M260 150l14-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="tb"><span class="b27-meta">Game 3 · Offline</span>
-        <h3 class="b27-card-title">Build the Red Cups</h3>
-        <p>Stack fast, stack tall, try not to sneeze. The tallest tower count wins.</p>
-        <div class="acts"><button class="b27-btn b27-btn--white" data-go="red-cups">Enter cup counts</button></div></div>
+        <h3 class="b27-card-title">Wheel of Fortune</h3>
+        <p>Artefact edition. Spin the wheel, watch the letters drop, buzz the moment you know it. Wrong guess? Wait for the next round.</p>
+        <div class="acts"><button class="b27-btn b27-btn--white" data-go="wheel-of-fortune">Host on big screen</button></div></div>
       </article>
       <article class="card tile">
         <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><g transform="rotate(-12 110 100)"><circle cx="110" cy="100" r="62" fill="#fff"/><circle cx="110" cy="100" r="50" fill="none" stroke="#0A1636" stroke-width="3"/><circle cx="92" cy="86" r="7" fill="#0A1636"/><circle cx="128" cy="86" r="7" fill="#0A1636"/><path d="M88 108q22 22 44 0z" fill="#0A1636"/><path d="M104 114q6 18 14 0z" fill="#FF6436"/></g><g transform="translate(230 70) rotate(18)"><ellipse cx="0" cy="0" rx="14" ry="42" fill="none" stroke="#fff" stroke-width="3"/><text x="0" y="10" text-anchor="middle" font-family="Spectral,serif" font-size="30" fill="#fff">T</text></g><path d="M200 130q22 30 48 10" fill="none" stroke="#FF6436" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M190 30l16 10M270 120l14 4M60 40l-10-8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="tb"><span class="b27-meta">Game 4 · Live on phones</span>
+        <div class="tb"><span class="b27-meta">Game 3 · Live on phones</span>
         <h3 class="b27-card-title">Heads or Tails</h3>
         <p>Pick a side. Wrong call and you are out. Three rounds of pure luck dressed up as strategy.</p>
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="heads-or-tails">Play on big screen</button></div></div>
       </article>
       <article class="card tile">
         <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><path d="M30 160q60 20 80-30t70-30" fill="none" stroke="#FF6436" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round"/><path d="M200 70l-20 40q-20-8-40 0z" fill="none"/><g transform="translate(200 80) rotate(-18)"><path d="M-70 -10L60 -40L-20 50L-30 14z" fill="#fff"/><path d="M-30 14L60 -40L-20 -2z" fill="none" stroke="#0A1636" stroke-width="2"/><circle cx="-6" cy="-6" r="9" fill="#0A1636"/><circle cx="22" cy="-14" r="9" fill="#0A1636"/><circle cx="-4" cy="-4" r="3" fill="#fff"/><circle cx="24" cy="-12" r="3" fill="#fff"/><path d="M-4 14q14 8 28-4" fill="none" stroke="#0A1636" stroke-width="3" stroke-linecap="round"/></g><g fill="#fff"><circle cx="60" cy="50" r="16"/><circle cx="84" cy="46" r="20"/><circle cx="108" cy="52" r="14"/></g><circle cx="76" cy="46" r="2.5" fill="#0A1636"/><circle cx="92" cy="46" r="2.5" fill="#0A1636"/><path d="M78 54q7 5 14 0" fill="none" stroke="#0A1636" stroke-width="2"/><path d="M262 150l14-6M268 130l14-14" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
-        <div class="tb"><span class="b27-meta">Game 5 · Offline</span>
+        <div class="tb"><span class="b27-meta">Game 4 · Offline</span>
         <h3 class="b27-card-title">Airplane Race</h3>
         <p>Two flights per group. Meters and centimeters add up. Paper beats gravity, sometimes.</p>
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="airplane-race">Enter distances</button></div></div>
@@ -678,7 +696,7 @@ body.player .container{padding-top:0}
 
   <div class="sec">
     <div class="card freshbox">
-      <div><h3 class="b27-h3" style="margin:0 0 8px">Testing? Start fresh</h3><p class="hint" style="margin:0">Clears all groups, photos, scores, results and catchphrases, wipes this browser's saved data and creates a new room code. Everyone has to scan the new QR code again.</p></div>
+      <div><h3 class="b27-h3" style="margin:0 0 8px">Testing? Start fresh</h3><p class="hint" style="margin:0">Clears all groups, photos, scores and results, wipes this browser's saved data and creates a new room code. Everyone has to scan the new QR code again.</p></div>
       <button class="mb" data-a="freshstart">Restart everything</button>
     </div>
     <div class="card freshbox" style="margin-top:16px">
@@ -689,7 +707,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 11 Dec v8</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v10</span>
   </footer>
 </section>
 
@@ -741,17 +759,23 @@ body.player .container{padding-top:0}
   <div id="h-banner" class="banner" hidden></div>
   <div class="host">
     <div class="hleft">
-    <div class="card cp" id="h-cp">
-      <div class="cprow"><span class="b27-meta" id="cp-n"></span><div class="tools" style="margin:0"><button class="mb" id="cp-prev" data-a="phraseprev">← Prev</button><button class="mb" id="cp-next" data-a="phrasenext">Next →</button><button class="mb" id="cp-reveal" data-a="reveal">Reveal answer</button></div></div>
-      <img class="cpimg" id="cp-img" alt="Catchphrase clue" hidden>
-      <div class="cpph" id="cp-ph" hidden>Next catchphrase is ready. The picture appears when you open the buzzers, so nobody gets a head start.</div>
-      <div class="cpphrase" id="cp-phrase"></div>
-      <p class="hint" style="margin:0">The picture is the clue. The answer stays hidden until you reveal it, or until a team gets it right. Keys: ← → switch catchphrase.</p>
-      <details class="cpedit"><summary>Catchphrase list and describer card</summary>
-        <textarea class="inp" id="cp-text" rows="8" placeholder="One catchphrase per line" aria-label="Catchphrases, one per line"></textarea>
-        <div class="tools"><button class="primary" data-a="savephrases">Save catchphrases</button><button class="mb" data-a="defphrases">Reset to the 10 picture catchphrases</button></div>
-        <div class="sidejoin" style="margin-top:24px"><div class="qr" id="h-cueqr"></div><p>Describer card: whoever gives the clues scans this on a phone to see the current catchphrase privately. It follows your Prev / Next.</p></div>
-      </details>
+    <div class="card wof">
+      <div class="wofhead"><span class="b27-meta" id="wof-n"></span><span class="b27-meta wofval" id="wof-val"></span></div>
+      <div class="wofmain">
+        <div class="wheelbox"><div class="pointer" aria-hidden="true"></div><svg id="wof-wheel" viewBox="0 0 320 320" role="img" aria-label="Wheel"></svg><svg class="hub" viewBox="0 0 320 320" aria-hidden="true"><circle cx="160" cy="160" r="24" fill="#fff" stroke="#0A1636" stroke-width="2"/><circle cx="152" cy="155" r="3" fill="#0A1636"/><circle cx="168" cy="155" r="3" fill="#0A1636"/><path d="M151 165q9 8 18 0" fill="none" stroke="#0A1636" stroke-width="2.5" stroke-linecap="round"/></svg></div>
+        <div class="wofright">
+          <div class="board" id="wof-board"></div>
+          <div class="wofcat" id="wof-cat"></div>
+          <div class="b27-meta" id="wof-left"></div>
+        </div>
+      </div>
+      <div class="wofctl">
+        <button class="openbtn" id="wof-spin">Spin the wheel</button>
+        <button class="primary" id="wof-resume" hidden>Resume</button>
+        <span class="wofpaused" id="wof-paused" hidden>Paused. <button class="mb" data-a="open">Resume the letters</button></span>
+        <span style="flex:1"></span>
+        <button class="mb" id="wof-prev">← Prev</button><button class="mb" id="wof-show">Show the answer</button><button class="mb" id="wof-next">Next puzzle →</button>
+      </div>
     </div>
     <div class="card hstage" id="h-stage">
       <canvas id="h-lamp" aria-hidden="true"></canvas>
@@ -800,7 +824,7 @@ body.player .container{padding-top:0}
 <!-- ============ FINALE ============ -->
 <section id="v-final" hidden>
   <div class="fin">
-    <span class="b27-eyebrow">All five games played</span>
+    <span class="b27-eyebrow">All four games played</span>
     <div class="b27-meta" id="fin-head"></div>
     <div class="finimgs" id="fin-img"></div>
     <div class="finwin" id="fin-win"></div>
@@ -826,6 +850,8 @@ body.player .container{padding-top:0}
   <div id="dr-setup" class="card drsetup" hidden>
     <p class="hint" style="margin:0 0 8px">One name per line. Duplicates are removed automatically. Saved in this browser. <b id="dr-total"></b></p>
     <textarea class="inp" id="dr-list" rows="10" aria-label="Attendees, one per line"></textarea>
+    <p class="hint" style="margin:16px 0 8px">Always in the same group (one couple per line, "Name + Name"):</p>
+    <textarea class="inp" id="dr-pairs" rows="4" aria-label="Couples that stay together"></textarea>
   </div>
   <p class="empty" id="dr-empty">Click "Pick group leaders" to start the draw.</p>
   <div id="dr-grid" class="drgrid"></div>
@@ -1525,7 +1551,7 @@ const HL=(()=>{
 const NTFY='https://ntfy.sh';
 /*REDUCER-START*/
 const DEF_SCALE=[25,18,14,10,7,4,2,1,0,0,0,0];
-const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Catchphrase'},cups:{short:'G3',name:'Build the Red Cups'},ht:{short:'G4',name:'Heads or Tails'},plane:{short:'G5',name:'Airplane Race'}};
+const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Wheel of Fortune'},ht:{short:'G3',name:'Heads or Tails'},plane:{short:'G4',name:'Airplane Race'}};
 const freshTal=()=>({round:0,status:'idle',ans:{},ok:{}});
 const talTally=(t,id)=>Object.values(t.ok).filter(a=>a.includes(id)).length;
 const freshHT=()=>({round:0,status:'idle',picks:{},alive:[],elim:{},result:'',note:''});
@@ -1597,7 +1623,7 @@ function reduce(s,m){
       if(s.status==='open'&&m.round===s.round&&s.teams[m.id]&&!s.locked.includes(m.id)){s.status='buzzed';s.winnerId=m.id;s.winnerName=s.teams[m.id].name}
       break}
     case 'right':{
-      if(s.status==='buzzed'){s.scores[s.winnerId]=(s.scores[s.winnerId]||0)+1;s.note=s.winnerName+' scored +1. Ship it.';s.reveal=true;s.status='idle';s.winnerId='';s.winnerName='';s.locked=[]}
+      if(s.status==='buzzed'){const pts=Math.max(1,Math.min(5000,Math.floor(Number(m.pts))||1));s.scores[s.winnerId]=(s.scores[s.winnerId]||0)+pts;s.note=s.winnerName+' solved it! +'+pts+'.';s.reveal=true;s.status='idle';s.winnerId='';s.winnerName='';s.locked=[]}
       break}
     case 'wrong':{
       /* wrong answer: that team is out for this question, and a brand new buzz round opens straight away */
@@ -1644,7 +1670,7 @@ function reduce(s,m){
 const av=(t,cls)=>{if(!t)return '';return t.img?`<img class="av ${cls||''}" alt="" src="data:image/jpeg;base64,${t.img}">`:`<span class="av ph ${cls||''}" aria-hidden="true">${esc((t.name||'?').trim().charAt(0).toUpperCase())}</span>`};
 const DEF_PHRASES=['In floods of tears','15 minutes of fame','Attention seeker','The cat that got the cream','The Nutty Professor','The birds and the bees','A drop in the ocean','Getting an ear full',"A wolf in sheep's clothing",'The elephant in the room'];
 const phraseImg=t=>{const i=DEF_PHRASES.indexOf(t);return i<0?'':'catchphrases/'+String(i+1).padStart(2,'0')+'.gif'};
-const DEF_PEOPLE=["Harmanaq Singh Punn", "Mouhamad Khansa", "George Hajj", "Rafay Khan", "Abdullah Humayun", "Rafic Chebaro", "Rana Talaat", "Ahmed Elkholy", "Asad Bin Ahmed", "Kathryn Thorpe", "Afzaal Hussain", "Amir Zeeshan", "Abdelrahman Al-Dabaa", "Uzair Alvie", "Rami Kawssarani", "Georgio Bazergi", "Charbel Karam", "Priyansh Bhardwaj", "Priyal Chatterjee", "Aymeric Sallet", "Lara Zbibo", "Kartik Sen", "Apurv Bajaj", "Hamza Halabi", "Deepika Kumar", "Michel Barakat", "Rafael Stille", "Tuleen Mahmoud", "Khushi Gupta", "Cheryl Houkayem", "Mohammad Mohsen", "Georgia Haibeh", "Georgette Sleiman", "Khalil Shahrour", "Cynthia Assayan", "Kamlakar Kamble", "Kumar Mohit", "Lea Beydoun", "Sharif Khan-Bennett", "Yaala Askoul", "Shrey Gaur", "Saanchi Dham", "Abhinav Aggarwal", "Helen Bradley", "Anthony Hanna", "Roland Debbane", "Anthony Cassab", "Rahul Arya", "Christelle Salame", "Yashvardhan Singh", "Omar Hallak", "Maria Akel", "Felipe Cestari", "Snigdha Amisetty", "Hassan Jachi", "Alexy Moawad", "Sean Frebes", "Assad Labaki", "Dan Saleh", "Shubham Swaraj", "Kenan Fayoumi", "Mustafa Bengali", "Mehdi Benbadis", "Ibrahim Maassarani", "Loai Hassan", "Euan Brady", "Toaa Sobeihy", "Nikolina Radicic", "Christ Naim", "Alcomet Saied", "Omar Magdy", "Andrei Dogaru", "Lada Chausova", "Naftal Mirwoba", "Francesca Plati", "Tulsi Patil", "Baptiste Rondard", "John Bugtong", "Siddhartha Mahendra", "Stephanie Khairallah", "Amir Aboufakher", "Teja Ramesh"];
+const DEF_PEOPLE=["Amir Aboufakher", "Stephanie Khairallah", "Nadim Chaftari", "Lynn Mansour", "Huda Omais", "Nadim Jreissati", "Hadi Messelmani", "Joseph Frangieh", "Ali Jaffal", "Zahy Al Asmar", "Roudi El Ghusayni", "George Jbara", "Carola Naccache", "Ali Farhat", "Michael Makhoul", "Mohannad Rifai", "Caroline Thebian", "Hussein ElGhoul", "Makram Noureddine", "Dany Nouhra", "Alex Jreij", "Cyril Samia", "Christelle Salame", "Jad Ghader", "Ali Al Bakry", "Lea Azar", "Christophe Hatem", "Salim Aramouni", "Mohammad Khansa", "Anthony Cassab", "Anthony Hanna", "Karim El Hayek", "Roland Debbane", "Oussama Ahmad", "Dan Saleh", "Janine Nouhra", "Razane El Ghoul", "Emma Noureddine", "Karla Saleh"];
 const qs=new URLSearchParams(location.search);
 const CODE_CHARS='abcdefghjkmnpqrstuvwxyz23456789';
 const newCode=()=>Array.from({length:6},()=>CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)]).join('');
@@ -1705,7 +1731,7 @@ async function send(m){
 function connect(){
   const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h'+authQ());S.es=es;
   if(!isPlayer)setTimeout(()=>{if(!S.conn)goOffline()},4500);
-  es.onopen=()=>{S.conn=true;renderConn();setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();autoPhrases();tick()},1500)};
+  es.onopen=()=>{S.conn=true;renderConn();setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();tick()},1500)};
   es.onerror=()=>{S.conn=false;renderConn()};
   es.onmessage=ev=>{
     let d;try{d=JSON.parse(ev.data)}catch(e){return}
@@ -1775,7 +1801,7 @@ function applyPreset(p){
 }
 const hostActs={
   open:()=>{ensureAudio();cmd('open')},
-  close:()=>cmd('close'),right:()=>cmd('right'),wrong:()=>cmd('wrong'),dismiss:()=>cmd('dismiss'),
+  close:()=>cmd('close'),right:()=>{if(S.st.status!=='buzzed')return;cmd('right',{pts:W.value||1});W.solved=true;W.shown=wofLetters(WOF[W.pi].p);wofSave();wofDraw();celebrate()},wrong:()=>cmd('wrong'),dismiss:()=>cmd('dismiss'),
   sound:()=>{S.sound=!S.sound;ensureAudio();$('h-sound').textContent=S.sound?'Sound on':'Sound off';if(S.sound)tone(440,.1,'sine',.15,0)},
   copy:()=>{try{navigator.clipboard.writeText(joinUrl()).then(()=>toast('Link copied'),()=>toast('Select the link and copy it'))}catch(e){toast('Select the link and copy it')}},
   finishbuzz:()=>{
@@ -1870,13 +1896,12 @@ function renderHost(){
   S.beaconState=(g.status==='open'||g.status==='buzzed')?'open':'idle';
   let h='';
   if(g.status==='open'||g.status==='buzzed'){
-    h=`<h2 class="b27-h2">Buzzers open</h2><p>First to buzz gets the light. ${ids.length} group${ids.length===1?'':'s'} joined.</p>`;
+    h=`<h2 class="b27-h2">Buzzers open</h2><p>Know it? Buzz! First to buzz gets the light. ${ids.length} group${ids.length===1?'':'s'} joined.</p>`;
     if(g.note)h+=`<p class="hnote">${esc(g.note)}</p>`;
-    h+=`<button class="mb" data-a="close">Close buzzers</button>`;
+    h+=`<button class="mb" data-a="close">Pause the puzzle</button>`;
   }else{
     h=`<h2 class="b27-h2">Buzzers closed</h2>`;
-    h+=g.note?`<p class="hnote">${esc(g.note)}</p>`:`<p>Read the question, then open the buzzers.</p>`;
-    h+=`<button class="openbtn" data-a="open">Open buzzers</button>`;
+    h+=g.note?`<p class="hnote">${esc(g.note)}</p>`:`<p>Spin the wheel to start the puzzle. Letters appear one by one, buzz when you know it.</p>`;
   }
   $('h-stage-txt').innerHTML=h;
   const sorted=ids.sort((a,b)=>(g.scores[b]||0)-(g.scores[a]||0)||g.teams[a].name.localeCompare(g.teams[b].name));
@@ -1887,16 +1912,7 @@ function renderHost(){
     return `<div class="trow"><div class="tname">${esc(t.name)}${tag}</div><div class="tctl"><button class="mb" data-a="minus" data-id="${esc(id)}" aria-label="minus one">−</button><span class="pts">${g.scores[id]||0}</span><button class="mb" data-a="plus" data-id="${esc(id)}" aria-label="plus one">+</button><button class="mb" data-a="buzz" data-id="${esc(id)}" title="Buzz for this team">Buzz</button><button class="mb" data-a="del" data-id="${esc(id)}" aria-label="remove team">×</button></div></div>`;
   }).join(''):'<p class="empty">No teams yet. Ask them to scan the code.</p>';
   $('h-scale').textContent='Points for the final ranking: '+Array.from({length:Math.min(8,Math.max(3,ids.length))},(_,i)=>ordn(i+1)+' '+(g.scales.buzz[i]||0)).join(' · ');
-  const n=g.phrases.length,cp=g.phrases[g.pi]||'';
-  $('cp-n').textContent=n?'Catchphrase '+(g.pi+1)+' of '+n:'No catchphrases yet';
-  $('cp-phrase').textContent=!n?'Loading the catchphrases…':g.reveal?cp:'• • • • • •';
-  const pi_=phraseImg(cp),im=$('cp-img'),vis=g.status!=='idle'||g.reveal;
-  im.hidden=!(pi_&&vis);if(pi_&&vis){if(im.getAttribute('src')!==pi_)im.src=pi_}else im.removeAttribute('src');
-  $('cp-ph').hidden=!n||vis;
-  $('cp-phrase').classList.toggle('shown',!!n&&g.reveal);
-  $('cp-reveal').textContent=g.reveal?'Hide answer':'Reveal answer';
-  $('cp-prev').disabled=$('cp-next').disabled=$('cp-reveal').disabled=!n;
-  const ta=$('cp-text');if(document.activeElement!==ta&&!ta.dataset.init){ta.dataset.init='1';ta.value=(n?g.phrases:DEF_PHRASES).join('\n')}
+  wofDraw();
   const al=$('alarm');
   if(S.view==='host'&&g.status==='buzzed'){al.classList.add('on');$('az-name').textContent=g.winnerName||'A team';$('az-img').innerHTML=av(g.teams[g.winnerId],'xl');$('az-sub').textContent=ALARM_QUIPS[g.round%ALARM_QUIPS.length]}
   else al.classList.remove('on');
@@ -1925,7 +1941,7 @@ function renderHT(){
     coin.className='coin'+(h.result?' r-'+h.result:'');
     if(h.result&&!first&&!reduced&&S.view==='ht'){void coin.offsetWidth;coin.classList.add('spin-'+h.result)}
   }
-  $('ht-eyebrow').textContent=h.status==='idle'?'Game 4':done?'Final ranking':'Round '+h.round+' of '+(h.rounds||3);
+  $('ht-eyebrow').textContent=h.status==='idle'?'Game 3':done?'Final ranking':'Round '+h.round+' of '+(h.rounds||3);
   const picked=h.alive.filter(id=>h.picks[id]).length,ready=picked===h.alive.length,waitN=h.alive.filter(id=>!h.picks[id]).map(id=>g.teams[id]&&g.teams[id].name).filter(Boolean);let t='';
   htWait();const nudge=htNudge(waitN);S.htNudge=nudge;
   if(h.status==='idle'){
@@ -2075,9 +2091,18 @@ $('ct-go').addEventListener('click',ctToggle);$('ct-reset').addEventListener('cl
 
 /* --- Team draw (host only, saved in this browser) --- */
 const DR={busy:false,timer:0};
+const DEF_PAIRS='Janine Nouhra + Dany Nouhra\nRazane El Ghoul + Hussein ElGhoul\nEmma Noureddine + Makram Noureddine\nKarla Saleh + Dan Saleh';
+/* couples always land in the same group: each "unit" is one person or a pair */
+function drUnits(ppl){
+  const key=x=>x.toLowerCase(),has=new Map(ppl.map(p=>[key(p),p])),used=new Set(),units=[];
+  $('dr-pairs').value.split(/\r?\n/).forEach(l=>{const pr=l.split('+').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);if(pr.length!==2)return;
+    const a=has.get(key(pr[0])),b=has.get(key(pr[1]));if(a&&b&&!used.has(a)&&!used.has(b)&&a!==b){units.push([a,b]);used.add(a);used.add(b)}});
+  ppl.forEach(p=>{if(!used.has(p))units.push([p])});
+  return units;
+}
 const drPeople=()=>{const l=$('dr-list').value.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);return [...new Set(l)]};
-const drGet=()=>{try{return JSON.parse(lsGet('gn-draw')||'null')||{leaders:[],groups:[]}}catch(e){return{leaders:[],groups:[]}}};
-const drSet=d=>lsSet('gn-draw',JSON.stringify(d));
+const drGet=()=>{try{return JSON.parse(lsGet('gn-draw-v2')||'null')||{leaders:[],groups:[]}}catch(e){return{leaders:[],groups:[]}}};
+const drSet=d=>lsSet('gn-draw-v2',JSON.stringify(d));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 function drCount(){const n=Math.floor(Number($('dr-n').value));return Math.max(2,Math.min(20,n||9))}
 function drRender(){
@@ -2092,8 +2117,9 @@ function drRender(){
 async function drPickLeaders(){
   const ppl=drPeople(),n=drCount();
   if(ppl.length<n){toast('Need at least '+n+' people');return}
-  lsSet('gn-people',$('dr-list').value);
-  const leaders=shuffle(ppl).slice(0,n);
+  lsSet('gn-people-v2',$('dr-list').value);
+  const units=drUnits(ppl);if(units.length<n){toast('Need at least '+n+' separate people or couples');return}
+  const leaders=shuffle(units).slice(0,n).map(u=>shuffle(u)[0]);
   drSet({leaders:leaders.map(()=>'…'),groups:[]});DR.busy=true;drRender();
   for(let i=0;i<n;i++){
     const el=$('drl-'+i);el.classList.add('rolling');
@@ -2105,11 +2131,16 @@ async function drPickLeaders(){
 }
 async function drDistribute(){
   const d=drGet();if(!d.leaders.length)return;
-  const rest=shuffle(drPeople().filter(p=>!d.leaders.includes(p)));
-  const groups=d.leaders.map(()=>[]);
-  /* round-robin from a random start keeps sizes within 1 of each other */
-  const off=Math.floor(Math.random()*groups.length);
-  rest.forEach((p,i)=>groups[(i+off)%groups.length].push(p));
+  const units=drUnits(drPeople()),groups=d.leaders.map(()=>[]);
+  /* the partner of a leader joins the leader's group */
+  const rest=[];
+  units.forEach(u=>{const li=d.leaders.findIndex(L=>u.includes(L));if(li>=0)u.filter(x=>x!==d.leaders[li]).forEach(x=>groups[li].push(x));else rest.push(u)});
+  /* couples first, then singles, each into the currently smallest group (ties broken at random) */
+  const plan=shuffle(rest.filter(u=>u.length>1)).concat(shuffle(rest.filter(u=>u.length===1)));
+  plan.forEach(u=>{const sizes=groups.map(g=>g.length),mn=Math.min(...sizes),cand=shuffle(sizes.map((s,i)=>s===mn?i:-1).filter(i=>i>=0));
+    /* a couple prefers a group with room for two without going over the others */
+    groups[cand[0]].push(...u)});
+  groups.forEach((g,i)=>groups[i]=shuffle(g));
   drSet({leaders:d.leaders,groups:d.leaders.map(()=>[])});DR.busy=true;drRender();
   const lists=[...document.querySelectorAll('#dr-grid .drm')],counts=[...document.querySelectorAll('#dr-grid .drc')];
   const order=[];const mx=Math.max(...groups.map(g=>g.length));
@@ -2125,8 +2156,71 @@ $('dr-lead').addEventListener('click',()=>{const d=drGet();if(d.leaders.length&&
 $('dr-dist').addEventListener('click',drDistribute);
 $('dr-full').addEventListener('click',()=>{const el=$('v-draw');try{document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()}catch(e){}});
 $('dr-edit').addEventListener('click',()=>{$('dr-setup').hidden=!$('dr-setup').hidden});
-$('dr-list').addEventListener('input',()=>{lsSet('gn-people',$('dr-list').value);drRender()});
-$('dr-list').value=lsGet('gn-people')||DEF_PEOPLE.join('\n');drRender();
+$('dr-list').addEventListener('input',()=>{lsSet('gn-people-v2',$('dr-list').value);drRender()});
+$('dr-pairs').value=lsGet('gn-pairs-v2')||DEF_PAIRS;
+$('dr-pairs').addEventListener('input',()=>lsSet('gn-pairs-v2',$('dr-pairs').value));
+$('dr-list').value=lsGet('gn-people-v2')||DEF_PEOPLE.join('\n');
+drRender();
+
+/* --- Wheel of Fortune, Artefact edition (game 2). Board and wheel run on the host screen only;
+   phones just buzz. Spin -> buzzers open -> letters appear one by one -> first buzz pauses -> Correct scores the wheel value. --- */
+const WOF=[{"c": "End of year", "p": "OUT OF OFFICE UNTIL JANUARY"}, {"c": "Friendly reminders", "p": "TIMESHEETS ARE DUE TODAY PLEASE"}, {"c": "The Artefact promise", "p": "WE MAKE AI WORK"}, {"c": "Things consultants say", "p": "ALLOW ME TO SHARE MY SCREEN"}, {"c": "Calendar notifications", "p": "OUSSAMA PROPOSED A NEW TIME"}, {"c": "Meeting moments", "p": "SORRY I WAS TALKING ON MUTE"}, {"c": "Life advice", "p": "CONTROL Z WHAT YOU DID"}, {"c": "Excel wisdom", "p": "JUST USE A PIVOT TABLE BRO"}];
+const WHEEL=[300,500,1000,400,600,800,200,700];
+const VOW='AEIOU';
+const wofLetters=p=>[...new Set(p.replace(/[^A-Z]/g,'').split(''))];
+const W=(()=>{try{const x=JSON.parse(lsGet('gn-wof-'+room)||'null');if(x&&x.pi<WOF.length)return Object.assign({spin:0,phase:'ready'},x)}catch(e){}return{pi:0,shown:[],value:0,solved:false,order:[],rot:0,phase:'ready'}})();
+if(W.phase==='spinning')W.phase=W.value?'live':'ready';
+function wofSave(){lsSet('gn-wof-'+room,JSON.stringify(W))}
+function wofRows(p){const rows=[];let cur='';for(const w of p.split(' ')){if(!cur)cur=w;else if((cur+' '+w).length<=14)cur+=' '+w;else{rows.push(cur);cur=w}}if(cur)rows.push(cur);while(rows.length<4)rows.length%2?rows.push(''):rows.unshift('');return rows.slice(0,4)}
+function wofDraw(){
+  const el=$('wof-board');if(!el)return;
+  const P=WOF[W.pi],rows=wofRows(P.p),shown=new Set(W.shown),hidden=wofLetters(P.p).filter(x=>!shown.has(x)).length;
+  const html=rows.map(r=>{const pad=Math.floor((14-r.length)/2),cells=Array(14).fill(null);[...r].forEach((ch,i)=>cells[pad+i]=ch);
+    return '<div class="wrow">'+cells.map(ch=>ch==null||ch===' '?'<span class="wt e"></span>':/[A-Z]/.test(ch)?`<span class="wt${shown.has(ch)?' on':''}">${shown.has(ch)?ch:''}</span>`:`<span class="wt on">${esc(ch)}</span>`).join('')+'</div>'}).join('');
+  if(html!==S.wofH){S.wofH=html;el.innerHTML=html}
+  $('wof-cat').textContent=P.c;
+  $('wof-n').textContent='Puzzle '+(W.pi+1)+' of '+WOF.length;
+  $('wof-val').textContent=W.value?W.value+' points':'';
+  $('wof-left').textContent=W.solved?'Solved!':W.value?hidden+' letter'+(hidden===1?'':'s')+' still hidden':'';
+  const g=S.st,busy=W.phase==='spinning'||g.status==='buzzed';
+  $('wof-spin').disabled=busy||W.solved||!!W.value;
+  $('wof-spin').textContent=W.value?'Wheel spun':'Spin the wheel';
+  $('wof-show').disabled=W.solved;
+  $('wof-prev').disabled=W.pi===0||busy;$('wof-next').disabled=W.pi>=WOF.length-1||busy;
+  $('wof-paused').hidden=!(W.value&&!W.solved&&g.status==='idle');
+}
+function wofSpin(){
+  if(W.phase==='spinning'||W.value||W.solved)return;
+  ensureAudio();
+  const i=Math.floor(Math.random()*WHEEL.length);
+  W.rot=(W.rot||0)+360*5+((360-(i*45+22.5))-((W.rot||0)%360)+360)%360;
+  W.phase='spinning';wofDraw();
+  const wh=$('wof-wheel');wh.style.transition=reduced?'none':'transform 4.2s cubic-bezier(.12,.8,.18,1)';wh.style.transform='rotate('+W.rot+'deg)';
+  if(!reduced)for(let k=0;k<24;k++)tone(900,.03,'square',.08,k*k*0.0075);
+  setTimeout(()=>{W.value=WHEEL[i];W.phase='live';W.order=(()=>{const L=wofLetters(WOF[W.pi].p).filter(x=>!W.shown.includes(x)),c=shuffle(L.filter(x=>!VOW.includes(x))),v=shuffle(L.filter(x=>VOW.includes(x)));return c.concat(v)})();
+    wofSave();wofDraw();toast('Puzzle worth '+W.value+' points!');tone(660,.15,'sine',.25,0);tone(990,.25,'sine',.25,.15);
+    if(S.st.status!=='open')cmd('open');},reduced?50:4300);
+}
+function wofStep(){
+  if(isPlayer||S.view!=='host'||W.solved||!W.value||W.phase!=='live'||S.st.status!=='open')return;
+  const next=(W.order||[]).find(x=>!W.shown.includes(x));if(!next)return;
+  W.shown.push(next);wofSave();wofDraw();if(S.sound!==false){ensureAudio();tone(1320,.08,'sine',.15,0)}
+}
+setInterval(wofStep,2300);
+function wofShowAll(){W.shown=wofLetters(WOF[W.pi].p);W.solved=true;wofSave();wofDraw();if(S.st.status==='open'||S.st.status==='buzzed')cmd('close')}
+function wofGo(d){const n=W.pi+d;if(n<0||n>=WOF.length)return;if(S.st.status==='buzzed')return;if(S.st.status==='open')cmd('close');
+  Object.assign(W,{pi:n,shown:[],value:0,solved:false,order:[],phase:'ready'});wofSave();S.wofH='';wofDraw()}
+$('wof-spin').addEventListener('click',wofSpin);
+$('wof-show').addEventListener('click',()=>{if(!$('wof-show').dataset.sure){$('wof-show').dataset.sure='1';$('wof-show').textContent='Sure? Click again';setTimeout(()=>{delete $('wof-show').dataset.sure;$('wof-show').textContent='Show the answer'},2500);return}delete $('wof-show').dataset.sure;$('wof-show').textContent='Show the answer';wofShowAll()});
+$('wof-prev').addEventListener('click',()=>wofGo(-1));$('wof-next').addEventListener('click',()=>wofGo(1));
+$('wof-resume').addEventListener('click',()=>{if(W.value&&!W.solved)cmd('open')});
+(function(){const sv=$('wof-wheel');const R=150,cx=160,cy=160,cols=['#0A1636','#FFFFFF','#FF6436','#B3BDC7','#0A1636','#FFFFFF','#D5DCE6','#5B6472'],tc=['#fff','#0A1636','#0A1636','#0A1636','#fff','#0A1636','#0A1636','#fff'];
+  let s='';WHEEL.forEach((v,i)=>{const a0=(i*45-90)*Math.PI/180,a1=((i+1)*45-90)*Math.PI/180,am=((i+.5)*45-90)*Math.PI/180;
+    s+=`<path d="M${cx},${cy} L${cx+R*Math.cos(a0)},${cy+R*Math.sin(a0)} A${R},${R} 0 0 1 ${cx+R*Math.cos(a1)},${cy+R*Math.sin(a1)} Z" fill="${cols[i]}" stroke="#0A1636" stroke-width="2"/>`;
+    s+=`<text x="${cx+R*.68*Math.cos(am)}" y="${cy+R*.68*Math.sin(am)}" fill="${tc[i]}" font-family="Spectral,serif" font-size="24" text-anchor="middle" dominant-baseline="central" transform="rotate(${(i+.5)*45} ${cx+R*.68*Math.cos(am)} ${cy+R*.68*Math.sin(am)})">${v}</text>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#fff" stroke-width="3"/>`;
+  sv.innerHTML=s;sv.style.transform='rotate('+(W.rot||0)+'deg)';})();
+wofDraw();
 
 /* --- describer card (private phone page for Catchphrase) --- */
 const allDone=g=>Object.keys(GAMES).every(k=>g.results[k]);
@@ -2284,9 +2378,9 @@ $('j-btn').addEventListener('pointerdown',e=>{e.preventDefault();buzz()});
 $('j-btn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();buzz()}});
 
 /* --- routing --- */
-const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','catchphrase':'host','buzzer':'host','red-cups':'cups','heads-or-tails':'ht','airplane-race':'plane','hidden-talent':'tal','team-draw':'draw'};delete ROUTES['hidden-talent'];
-const HASH={final:'final',home:'',hl:'higher-lower',host:'catchphrase',cups:'red-cups',ht:'heads-or-tails',plane:'airplane-race',tal:'hidden-talent',draw:'team-draw'};
-const TITLES={final:'Final results',hl:'Game 1 · Higher or Lower',host:'Game 2 · Catchphrase',cups:'Game 3 · Build the Red Cups',ht:'Game 4 · Heads or Tails',plane:'Game 5 · Airplane Race',tal:'Game 6 · Hidden Talent Reveal',draw:'Team draw'};
+const ROUTES={'final':'final','':'home','home':'home','higher-lower':'hl','wheel-of-fortune':'host','catchphrase':'host','buzzer':'host','heads-or-tails':'ht','airplane-race':'plane','hidden-talent':'tal','team-draw':'draw'};delete ROUTES['hidden-talent'];
+const HASH={final:'final',home:'',hl:'higher-lower',host:'wheel-of-fortune',ht:'heads-or-tails',plane:'airplane-race',tal:'hidden-talent',draw:'team-draw'};
+const TITLES={final:'Final results',hl:'Game 1 · Higher or Lower',host:'Game 2 · Wheel of Fortune',ht:'Game 3 · Heads or Tails',plane:'Game 4 · Airplane Race',tal:'Game 6 · Hidden Talent Reveal',draw:'Team draw'};
 function render(){
   if(S.view==='host')renderHost();
   else{
@@ -2325,8 +2419,8 @@ document.addEventListener('keydown',e=>{
     else if(k==='c'&&st==='buzzed')hostActs.right();
     else if(k==='x'&&st==='buzzed')hostActs.wrong();
     else if(k==='escape'&&st==='buzzed')hostActs.dismiss();
-    else if(k==='arrowright')hostActs.phrasenext();
-    else if(k==='arrowleft')hostActs.phraseprev();
+    else if(k==='arrowright')wofGo(1);
+    else if(k==='arrowleft')wofGo(-1);
   }else if(S.view==='join'&&(e.key===' '||e.key==='Enter')){e.preventDefault();buzz()}
 });
 

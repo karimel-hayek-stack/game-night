@@ -40,9 +40,6 @@ The host's room code is saved in the host's browser. Use New room code to start 
 ## Team photos
 Groups can add a photo when they register. It is shrunk on the phone to a tiny square (a few KB) so it fits in one ntfy message. Like everything else it is visible to anyone who knows the room code and is kept by ntfy for about 12 hours.
 
-## Catchphrase pictures
-The 10 picture catchphrases live in the `catchphrases/` folder (01.gif to 10.gif). Upload that folder to the repo next to `index.html`. The answers are built into the page and load automatically in Game 2.
-
 ## If ntfy.sh is blocked (offline mode)
 If the host screen cannot reach ntfy.sh, it switches to offline mode after about 5 seconds and shows an orange strip at the bottom. In this mode everything runs on the host screen only and is saved in that browser. Phones cannot join. Add groups by hand on the home screen (Add group), then run each game from the big screen.
 
@@ -53,4 +50,7 @@ If the host screen cannot reach ntfy.sh, it switches to offline mode after about
 Anyone who scans the QR code can see the token, so delete it in your ntfy account after the event.
 
 ## Team draw (Step 0)
-Home → "Open the team draw". The attendee list is built in (edit it under "Attendees", one name per line; duplicates are removed). "Pick group leaders" draws the leaders at random, "Distribute players" deals everyone else into the groups (sizes differ by at most 1). "Full screen" for the projector, "Back to games" to start. The draw is saved in that browser.
+Home → "Open the team draw". The attendee list is built in (edit it under "Attendees", one name per line; duplicates are removed). "Pick group leaders" draws the leaders at random, "Distribute players" deals everyone else into the groups (sizes differ by at most 1). Couples listed under "Always in the same group" are always drawn into the same group. "Full screen" for the projector, "Back to games" to start. The draw is saved in that browser.
+
+## Wheel of Fortune (Game 2)
+The 8 puzzles are built into the page. Click "Spin the wheel": it lands on the puzzle's value and opens the buzzers. Letters appear one by one (vowels last) and pause when someone buzzes. Correct = that group scores the wheel value and the answer appears. Wrong = locked out, letters keep coming. "Next puzzle" moves on; progress is saved in the host browser. The `catchphrases/` folder is no longer used.

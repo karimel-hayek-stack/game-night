@@ -53,4 +53,7 @@ Anyone who scans the QR code can see the token, so delete it in your ntfy accoun
 Home → "Open the team draw". The attendee list is built in (edit it under "Attendees", one name per line; duplicates are removed). "Pick group leaders" draws the leaders at random, "Distribute players" deals everyone else into the groups (sizes differ by at most 1). Couples listed under "Always in the same group" are always drawn into the same group. "Full screen" for the projector, "Back to games" to start. The draw is saved in that browser.
 
 ## Wheel of Fortune (Game 2)
-The 8 puzzles are built into the page. Click "Spin the wheel": it lands on the puzzle's value and opens the buzzers. Letters appear one by one (vowels last) and pause when someone buzzes. Correct = that group scores the wheel value and the answer appears. Wrong = locked out, letters keep coming. "Next puzzle" moves on; progress is saved in the host browser. The `catchphrases/` folder is no longer used.
+The 8 puzzles are built into the page. Click "Spin the wheel": it lands on the puzzle's value and opens the buzzers. A new letter appears every 5 seconds (vowels last) and pause when someone buzzes. Correct = that group scores the wheel value and the answer appears. Wrong = locked out, letters keep coming. "Next puzzle" moves on; progress is saved in the host browser. The `catchphrases/` folder is no longer used.
+
+## Heads or Tails (Game 3)
+No knockouts. Every group picks on its phone each round (the flip waits until all have picked). Right call = 1 point; right again in a row = 2 points per call; a miss resets the streak. The final round counts double. Default 7 rounds (1 to 15). Ranked by coin points.

@@ -664,7 +664,7 @@ body.player .container{padding-top:0}
         <div class="pic"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true" class="cart"><g transform="rotate(-12 110 100)"><circle cx="110" cy="100" r="62" fill="#fff"/><circle cx="110" cy="100" r="50" fill="none" stroke="#0A1636" stroke-width="3"/><circle cx="92" cy="86" r="7" fill="#0A1636"/><circle cx="128" cy="86" r="7" fill="#0A1636"/><path d="M88 108q22 22 44 0z" fill="#0A1636"/><path d="M104 114q6 18 14 0z" fill="#FF6436"/></g><g transform="translate(230 70) rotate(18)"><ellipse cx="0" cy="0" rx="14" ry="42" fill="none" stroke="#fff" stroke-width="3"/><text x="0" y="10" text-anchor="middle" font-family="Spectral,serif" font-size="30" fill="#fff">T</text></g><path d="M200 130q22 30 48 10" fill="none" stroke="#FF6436" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M190 30l16 10M270 120l14 4M60 40l-10-8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></div>
         <div class="tb"><span class="b27-meta">Game 3 · Live on phones</span>
         <h3 class="b27-card-title">Heads or Tails</h3>
-        <p>Pick a side. Wrong call and you are out. Three rounds of pure luck dressed up as strategy.</p>
+        <p>Pick a side on your phone. Right calls score, streaks score double, the final flip counts twice. Pure luck dressed up as strategy.</p>
         <div class="acts"><button class="b27-btn b27-btn--white" data-go="heads-or-tails">Play on big screen</button></div></div>
       </article>
       <article class="card tile">
@@ -707,7 +707,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v10</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v12</span>
   </footer>
 </section>
 
@@ -1554,8 +1554,10 @@ const DEF_SCALE=[25,18,14,10,7,4,2,1,0,0,0,0];
 const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Wheel of Fortune'},ht:{short:'G3',name:'Heads or Tails'},plane:{short:'G4',name:'Airplane Race'}};
 const freshTal=()=>({round:0,status:'idle',ans:{},ok:{}});
 const talTally=(t,id)=>Object.values(t.ok).filter(a=>a.includes(id)).length;
-const freshHT=()=>({round:0,status:'idle',picks:{},alive:[],elim:{},result:'',note:''});
-const htScore=(h,id)=>h.elim[id]?h.elim[id]-1:(h.rounds||3);
+const freshHT=()=>({round:0,rounds:7,status:'idle',picks:{},alive:[],elim:{},pts:{},streak:{},gain:{},result:'',note:''});
+/* Heads or Tails, points version: +1 per correct call, 2 if the previous call was also right (streak),
+   doubled again in the final round; a miss resets the streak. Nobody is knocked out. */
+const htScore=(h,id)=>(h.pts||{})[id]||0;
 const fresh=()=>({round:0,status:'idle',winnerId:'',winnerName:'',locked:[],scores:{},teams:{},note:'',active:'lobby',scales:Object.fromEntries(Object.keys(GAMES).map(k=>[k,DEF_SCALE.slice()])),results:{},phrases:[],pi:0,reveal:false,manual:{cups:{},plane:{}},pmode:'best',punit:'m',ht:freshHT(),tal:freshTal()});
 /* competition ranking: equal (score, tie) share a place, the next place is skipped */
 function rankPlaces(entries){
@@ -1639,21 +1641,23 @@ function reduce(s,m){
     case 'mmode':{if(m.mode==='best'||m.mode==='total')s.pmode=m.mode;break}
     case 'munit':{s.punit=String(m.unit==null?'':m.unit).trim().slice(0,6);break}
     case 'mclear':{if(s.manual[m.game])s.manual[m.game]={};break}
-    case 'htstart':{const alive=Object.keys(s.teams);const R=Math.max(1,Math.min(10,Math.floor(Number(m.rounds))||3));s.ht={round:1,rounds:R,status:alive.length?'picking':'idle',picks:{},alive,elim:{},result:'',note:''};break}
+    case 'htstart':{const alive=Object.keys(s.teams);const R=Math.max(1,Math.min(15,Math.floor(Number(m.rounds))||7));s.ht=Object.assign(freshHT(),{round:1,rounds:R,status:alive.length?'picking':'idle',alive});break}
     case 'htreset':{s.ht=freshHT();break}
-    case 'pick':{const h=s.ht;if(h.status==='picking'&&(m.round===undefined||m.round===h.round)&&h.alive.includes(m.id)&&(m.side==='H'||m.side==='T'))h.picks[m.id]=m.side;break}
+    case 'pick':{const h=s.ht;if(h.status==='picking'&&(m.round===undefined||m.round===h.round)&&s.teams[m.id]&&(m.side==='H'||m.side==='T')){if(!h.alive.includes(m.id))h.alive.push(m.id);h.picks[m.id]=m.side}break}
     case 'htflip':{
       const h=s.ht;
       if(h.status==='picking'&&(m.side==='H'||m.side==='T')&&h.alive.every(id=>h.picks[id])){
-        h.result=m.side;
-        const win=h.alive.filter(id=>h.picks[id]===m.side),out=h.alive.filter(id=>h.picks[id]!==m.side);
-        /* if nobody called it, nobody is out */
-        if(win.length){out.forEach(id=>{h.elim[id]=h.round});h.alive=win;h.note=out.length?out.length+' group'+(out.length===1?' is':'s are')+' out.':'Everyone called it.'}
-        else h.note='Nobody called it. Nobody is out.';
+        h.result=m.side;h.gain={};h.pts=h.pts||{};h.streak=h.streak||{};
+        const last=h.round>=h.rounds;let hits=0;
+        h.alive.forEach(id=>{
+          if(h.picks[id]===m.side){const g=((h.streak[id]||0)>0?2:1)*(last?2:1);h.gain[id]=g;h.pts[id]=(h.pts[id]||0)+g;h.streak[id]=(h.streak[id]||0)+1;hits++}
+          else{h.gain[id]=0;h.streak[id]=0}
+        });
+        h.note=hits?hits+' group'+(hits===1?'':'s')+' called it.':'Nobody called it. Ouch.';
         h.status='flipped';
       }
       break}
-    case 'htnext':{const h=s.ht;if(h.status==='flipped'){if(h.round>=(h.rounds||3)||h.alive.length<=1)h.status='done';else{h.round++;h.status='picking';h.picks={};h.result='';h.note=''}}break}
+    case 'htnext':{const h=s.ht;if(h.status==='flipped'){if(h.round>=h.rounds)h.status='done';else{h.round++;h.status='picking';h.picks={};h.result='';h.note='';h.gain={}}}break}
     case 'talstart':{const r=Math.floor(Number(m.round));if(r>=1){s.tal.round=r;s.tal.status='open';s.tal.ans={};s.tal.ok[r]=[]}break}
     case 'ans':{const t=s.tal;if(t.status==='open'&&m.round===t.round&&s.teams[m.id]){const x=String(m.text==null?'':m.text).trim().slice(0,80);if(x)t.ans[m.id]=x;else delete t.ans[m.id]}break}
     case 'talclose':{if(s.tal.status==='open')s.tal.status='closed';break}
@@ -1684,7 +1688,7 @@ const TOPIC='gn-'+room;
 const tok=()=>{const t=lsGet('gn-ntfy-token')||'';return /^tk_[a-z0-9]{10,64}$/i.test(t)?t:''};
 const authQ=()=>tok()?'&auth='+btoa('Bearer '+tok()).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
 const joinUrl=()=>location.origin+location.pathname+'?room='+room+(tok()?'&k='+tok():'');
-const S={htR:3,talPics:[],talLocal:[],talRepo:[],talSent:'',talIn:'',offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
+const S={htR:7,talPics:[],talLocal:[],talRepo:[],talSent:'',talIn:'',offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
 const seen=new Set();let ac=null;
 
 function ensureAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
@@ -1821,14 +1825,14 @@ const hostActs={
   phraseprev:()=>{const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi-1+n)%n})},
   phrasenext:()=>{const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+1)%n})},
   reveal:()=>cmd('reveal',{v:!S.st.reveal}),
-  htstart:()=>{if(Object.keys(S.st.teams).length<2){toast('Need at least 2 groups');return}cmd('htstart',{rounds:Number(($('ht-rounds')||{}).value)||3})},
+  htstart:()=>{if(Object.keys(S.st.teams).length<2){toast('Need at least 2 groups');return}cmd('htstart',{rounds:Number(($('ht-rounds')||{}).value)||7})},
   htflip:()=>{cmd('htflip',{side:Math.random()<.5?'H':'T'})},
   htnext:()=>cmd('htnext'),htreset:()=>cmd('htreset'),
   htaward:()=>{
-    const h=S.st.ht,ids=Object.keys(S.st.teams).filter(id=>h.alive.includes(id)||h.elim[id]);
+    const h=S.st.ht,ids=Object.keys(S.st.teams).filter(id=>h.alive.includes(id));
     if(h.status!=='done'||!ids.length){toast('Finish the game first');return}
     const pl=rankPlaces(ids.map(id=>({id,score:htScore(h,id),tie:0}))),places={};
-    ids.forEach(id=>{places[id]={place:pl[id],detail:h.elim[id]?'out in round '+h.elim[id]:'survived'}});
+    ids.forEach(id=>{places[id]={place:pl[id],detail:htScore(h,id)+' pts'}});
     cmd('result',{game:'ht',places});toast('Points added to the leaderboard');S.goFinal=1;show('home');celebrate();
   },
   mawards:()=>{
@@ -1919,7 +1923,7 @@ function renderHost(){
 }
 
 /* --- Heads or Tails (game 4) --- */
-document.addEventListener('change',e=>{if(e.target&&e.target.id==='ht-rounds')S.htR=Number(e.target.value)||3});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ht-rounds')S.htR=Number(e.target.value)||7});
 const HT_JOKES=["Come on, {t}, can you select already?","{t}, it is heads or tails, not a PhD thesis.","{t}, the coin is getting dizzy waiting.","Still waiting on {t}. Our GPUs are idle and judging you.","{t}, 50/50 odds. Even a language model can decide.","{t}, the coin has aged a year since this round started."];
 function htWait(){const h=S.st.ht,k=h.round+':'+h.status;if(S.htK!==k){S.htK=k;S.htT=Date.now()}return h.status==='picking'?(Date.now()-S.htT)/1000:0}
 function htNudge(names){
@@ -1933,7 +1937,7 @@ setInterval(()=>{
   else if(S.view==='join'&&!h.picks[myId]&&h.alive.includes(myId))renderJoin();
 },1500);
 function renderHT(){
-  const g=S.st,h=g.ht,ids=Object.keys(g.teams),done=h.status==='done',show_=h.status==='flipped'||done;
+  const g=S.st,h=g.ht,ids=Object.keys(g.teams),done=h.status==='done',show_=h.status==='flipped'||done,R=h.rounds||7,last=h.round>=R;
   $('ht-count').textContent=ids.length;
   const coin=$('ht-coin'),key=h.round+':'+h.status+':'+h.result;
   if(key!==S.coinKey){
@@ -1941,30 +1945,30 @@ function renderHT(){
     coin.className='coin'+(h.result?' r-'+h.result:'');
     if(h.result&&!first&&!reduced&&S.view==='ht'){void coin.offsetWidth;coin.classList.add('spin-'+h.result)}
   }
-  $('ht-eyebrow').textContent=h.status==='idle'?'Game 3':done?'Final ranking':'Round '+h.round+' of '+(h.rounds||3);
-  const picked=h.alive.filter(id=>h.picks[id]).length,ready=picked===h.alive.length,waitN=h.alive.filter(id=>!h.picks[id]).map(id=>g.teams[id]&&g.teams[id].name).filter(Boolean);let t='';
+  $('ht-eyebrow').textContent=h.status==='idle'?'Game 3':done?'Final ranking':(last?'Final flip · double points':'Round '+h.round+' of '+R);
+  const picked=h.alive.filter(id=>h.picks[id]).length,ready=h.alive.length>0&&picked===h.alive.length,waitN=h.alive.filter(id=>!h.picks[id]).map(id=>g.teams[id]&&g.teams[id].name).filter(Boolean);let t='';
   htWait();const nudge=htNudge(waitN);S.htNudge=nudge;
   if(h.status==='idle'){
-    t=`<h2 class="b27-h2">Heads or Tails</h2><p>Elimination. Every group picks a side on its phone. Wrong or missing picks are out. Last group standing wins.</p><label class="row2 htr">Rounds <select class="inp" id="ht-rounds" aria-label="Number of rounds">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option${n===(S.htR||3)?' selected':''}>${n}</option>`).join('')}</select></label><button class="openbtn" data-a="htstart">Start game</button>`;
+    t=`<h2 class="b27-h2">Heads or Tails</h2><p>Every group picks a side on its phone. Right call = 1 point. Right twice in a row or more = 2 points per call. A miss resets the streak. The final flip counts double.</p><label class="row2 htr">Rounds <select class="inp" id="ht-rounds" aria-label="Number of rounds">${Array.from({length:15},(_,i)=>i+1).map(n=>`<option${n===(S.htR||7)?' selected':''}>${n}</option>`).join('')}</select></label><button class="openbtn" data-a="htstart">Start game</button>`;
   }else if(h.status==='picking'){
-    t=`<h2 class="b27-h2">Heads or tails?</h2><p>${picked} of ${h.alive.length} group${h.alive.length===1?'':'s'} locked in.${ready?'':' Waiting for '+esc(waitN.join(', '))+'.'}</p>${nudge?`<p class="hnote nudge">${esc(nudge)}</p>`:''}<button class="openbtn" data-a="htflip" ${ready?'':'disabled'}>${ready?'Flip the coin':'Waiting for every group…'}</button><p class="hint" style="margin:0">Or call it by hand: <button class="mb" data-a="htside" data-side="H" ${ready?'':'disabled'}>Heads</button> <button class="mb" data-a="htside" data-side="T" ${ready?'':'disabled'}>Tails</button></p>`;
+    t=`<h2 class="b27-h2">${last?'Final flip! Double points':'Heads or tails?'}</h2><p>${picked} of ${h.alive.length} group${h.alive.length===1?'':'s'} locked in.${ready?'':' Waiting for '+esc(waitN.join(', '))+'.'}</p>${nudge?`<p class="hnote nudge">${esc(nudge)}</p>`:''}<button class="openbtn" data-a="htflip" ${ready?'':'disabled'}>${ready?'Flip the coin':'Waiting for every group…'}</button><p class="hint" style="margin:0">Or call it by hand: <button class="mb" data-a="htside" data-side="H" ${ready?'':'disabled'}>Heads</button> <button class="mb" data-a="htside" data-side="T" ${ready?'':'disabled'}>Tails</button></p>`;
   }else if(h.status==='flipped'){
-    t=`<h2 class="b27-h2">It's ${h.result==='H'?'heads':'tails'}</h2>${h.alive.length===1?`<p class="hnote">${esc(g.teams[h.alive[0]].name)} is the last one standing!</p>`:''}<p class="hnote">${esc(h.note)}</p><button class="openbtn" data-a="htnext">${h.round>=(h.rounds||3)||h.alive.length<=1?(h.alive.length===1?'Crown the winner':'Final ranking'):'Next round'}</button>`;
+    t=`<h2 class="b27-h2">It's ${h.result==='H'?'heads':'tails'}!</h2><p class="hnote">${esc(h.note)}</p><button class="openbtn" data-a="htnext">${last?'Final ranking':'Next round'}</button>`;
   }else{
-    const rows=ids.map(id=>({id,name:g.teams[id].name,sc:htScore(h,id)}));
+    const rows=ids.filter(id=>h.alive.includes(id)).map(id=>({id,name:g.teams[id].name,sc:htScore(h,id)}));
     const pl=rankPlaces(rows.map(r=>({id:r.id,score:r.sc,tie:0})));
     rows.sort((a,b)=>pl[a.id]-pl[b.id]||a.name.localeCompare(b.name));
-    t=`<h2 class="b27-h2">${rows.filter(r=>pl[r.id]===1).length===1?'We have a winner':'Survivors share first'}</h2><table class="mxt fin"><thead><tr><th>Place</th><th>Group</th><th>Result</th><th>Points</th></tr></thead><tbody>${rows.map(r=>`<tr class="pl${pl[r.id]}"><td class="pc">${pl[r.id]}</td><td>${esc(r.name)}</td><td>${h.elim[r.id]?'out in round '+h.elim[r.id]:'survived'}</td><td class="pp">+${ptsFor(g,'ht',pl[r.id])}</td></tr>`).join('')}</tbody></table><div class="btns"><button class="primary" data-a="htaward">Add points to the leaderboard</button><button class="ghost" data-a="htreset">Play again</button></div>`;
+    t=`<h2 class="b27-h2">${rows.filter(r=>pl[r.id]===1).length===1?'Luckiest group of the year':'Shared luck at the top'}</h2><table class="mxt fin"><thead><tr><th>Place</th><th>Group</th><th>Coin points</th><th>Event points</th></tr></thead><tbody>${rows.map(r=>`<tr class="pl${pl[r.id]}"><td class="pc">${pl[r.id]}</td><td>${esc(r.name)}</td><td>${r.sc}</td><td class="pp">+${ptsFor(g,'ht',pl[r.id])}</td></tr>`).join('')}</tbody></table><div class="btns"><button class="primary" data-a="htaward">Add points to the leaderboard</button><button class="ghost" data-a="htreset">Play again</button></div>`;
   }
   $('ht-stage-txt').innerHTML=t;
-  const sorted=ids.slice().sort((a,b)=>(h.alive.includes(b)?1:0)-(h.alive.includes(a)?1:0)||(h.elim[b]||9)-(h.elim[a]||9)||g.teams[a].name.localeCompare(g.teams[b].name));
+  const sorted=ids.slice().sort((a,b)=>htScore(h,b)-htScore(h,a)||g.teams[a].name.localeCompare(g.teams[b].name));
   $('ht-teams').innerHTML=sorted.length?sorted.map(id=>{
-    const alive=h.status==='idle'||h.alive.includes(id),p=h.picks[id];
-    let tag=h.status==='idle'?'':alive?'<small class="first">in</small>':'<small class="lock">out R'+h.elim[id]+'</small>';
+    const p=h.picks[id],st=(h.streak||{})[id]||0,gn=(h.gain||{})[id];
+    let tag=h.status!=='idle'&&st>=2?`<small class="first">streak ${st}</small>`:'';
     let pk='';
-    if(h.status==='picking'&&alive)pk=`<span class="pk">${p?'✓':'…'}</span><button class="mb" data-a="htset" data-id="${esc(id)}" data-side="H" aria-label="Heads for ${esc(g.teams[id].name)}">H</button><button class="mb" data-a="htset" data-id="${esc(id)}" data-side="T" aria-label="Tails for ${esc(g.teams[id].name)}">T</button>`;
-    else if(show_&&p)pk=`<span class="pk${p===h.result?' ok':''}">${p}</span>`;
-    return `<div class="trow${alive?'':' outrow'}"><div class="tname">${esc(g.teams[id].name)}${tag}</div><div class="tctl">${pk}</div></div>`;
+    if(h.status==='picking')pk=`<span class="pk">${p?'✓':'…'}</span><button class="mb" data-a="htset" data-id="${esc(id)}" data-side="H" aria-label="Heads for ${esc(g.teams[id].name)}">H</button><button class="mb" data-a="htset" data-id="${esc(id)}" data-side="T" aria-label="Tails for ${esc(g.teams[id].name)}">T</button>`;
+    else if(h.status==='flipped'&&p)pk=`<span class="pk${p===h.result?' ok':''}">${p}${gn?' +'+gn:''}</span>`;
+    return `<div class="trow"><div class="tname">${av(g.teams[id],'sm')}${esc(g.teams[id].name)}${tag}</div><div class="tctl">${pk}<span class="pts">${h.status==='idle'?'':htScore(h,id)}</span></div></div>`;
   }).join(''):'<p class="empty">No groups yet. Ask them to scan the code.</p>';
 }
 
@@ -2206,7 +2210,7 @@ function wofStep(){
   const next=(W.order||[]).find(x=>!W.shown.includes(x));if(!next)return;
   W.shown.push(next);wofSave();wofDraw();if(S.sound!==false){ensureAudio();tone(1320,.08,'sine',.15,0)}
 }
-setInterval(wofStep,2300);
+setInterval(wofStep,5000);
 function wofShowAll(){W.shown=wofLetters(WOF[W.pi].p);W.solved=true;wofSave();wofDraw();if(S.st.status==='open'||S.st.status==='buzzed')cmd('close')}
 function wofGo(d){const n=W.pi+d;if(n<0||n>=WOF.length)return;if(S.st.status==='buzzed')return;if(S.st.status==='open')cmd('close');
   Object.assign(W,{pi:n,shown:[],value:0,solved:false,order:[],phase:'ready'});wofSave();S.wofH='';wofDraw()}
@@ -2320,15 +2324,15 @@ function renderJoinTal(me){
   $('tj-sub').textContent=m;$('tj-sub').classList.toggle('good',t.status==='revealed'&&ok);
 }
 function renderJoinHT(me){
-  const h=S.st.ht,alive=h.alive.includes(myId),out=h.elim[myId],mine=h.picks[myId];
-  $('hj-team').textContent=me.name;
-  $('hj-round').textContent=h.status==='idle'?'':h.status==='done'?'Final':'Round '+h.round+' of '+(h.rounds||3);
-  const can=h.status==='picking'&&alive;
+  const h=S.st.ht,mine=h.picks[myId],R=h.rounds||7,last=h.round>=R,pts=htScore(h,myId),st=(h.streak||{})[myId]||0,gn=(h.gain||{})[myId];
+  $('hj-team').textContent=me.name+(h.status==='idle'?'':' · '+pts+' pt'+(pts===1?'':'s'));
+  $('hj-round').textContent=h.status==='idle'?'':h.status==='done'?'Final':last?'Final flip x2':'Round '+h.round+' of '+R;
+  const can=h.status==='picking';
   document.querySelectorAll('#hj-btns [data-side]').forEach(b=>{b.disabled=!can;b.classList.toggle('on',mine===b.dataset.side)});
   let t='The host has not started the coin game yet.';
-  if(h.status==='picking')t=alive?(mine?'Locked in. You can still change until the flip.':(htNudge([me.name])||'Pick heads or tails. Your whole group, one answer.')):'You are out (round '+out+'). Watch the big screen.';
-  else if(h.status==='flipped')t=(h.result==='H'?'Heads. ':'Tails. ')+(alive?(mine===h.result?'You called it. You are through.':'Nobody called it. You are through.'):'Out in round '+out+'.');
-  else if(h.status==='done')t=alive?(h.alive.length===1?'Last group standing. You win!':'You survived all '+(h.rounds||3)+' rounds.'):'Game over. You were out in round '+out+'.';
+  if(h.status==='picking')t=mine?'Locked in. You can still change until the flip.':(htNudge([me.name])||(st>0?'You are on a streak: the next right call is worth '+(last?4:2)+'!':'Pick heads or tails. Your whole group, one answer.'));
+  else if(h.status==='flipped')t=(h.result==='H'?'Heads. ':'Tails. ')+(mine===h.result?'You called it! +'+gn+(st>=2?' (streak '+st+')':''):'Missed. Streak reset.');
+  else if(h.status==='done')t='Game over. You scored '+pts+' coin point'+(pts===1?'':'s')+'. Look at the big screen.';
   $('hj-sub').textContent=t;
 }
 function renderLobby(me){

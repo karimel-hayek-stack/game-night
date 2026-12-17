@@ -710,7 +710,7 @@ body.player .container{padding-top:0}
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v13</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v14</span>
   </footer>
 </section>
 
@@ -1720,12 +1720,23 @@ function goOffline(){
   const o=$('offl');if(o)o.hidden=false;
   autoPhrases();tick();
 }
+/* publish: POST first; some networks block POSTs to ntfy.sh, so fall back to ntfy's GET publish
+   (/topic/publish?message=…), which works wherever the live connection works. Remembered per page load. */
+let usePostOK=true;
+const getPub=(topic,body)=>fetch(NTFY+'/'+topic+'/publish?message='+encodeURIComponent(body)+authQ(),{method:'GET',cache:'no-store'});
+async function pub(topic,body){
+  if(usePostOK){
+    try{return await fetch(NTFY+'/'+topic,tok()?{method:'POST',body,headers:{Authorization:'Bearer '+tok()}}:{method:'POST',body})}
+    catch(e){usePostOK=false}
+  }
+  return await getPub(topic,body);
+}
 async function send(m){
   if(S.offline){reduce(S.st,m);saveLocal();S.pending=0;tick();return true}
   const body=JSON.stringify(m);let why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)';
   for(let i=0;i<4;i++){
     try{
-      const r=await fetch(NTFY+'/'+TOPIC,tok()?{method:'POST',body,headers:{Authorization:'Bearer '+tok()}}:{method:'POST',body});
+      const r=await pub(TOPIC,body);
       if(r.ok)return true;
       why='ntfy.sh answered '+r.status+(r.status===429?' (too many requests, wait a few seconds)':r.status===413?' (message too big)':'');
       if(r.status===429){if(!isPlayer){goOffline();S.offWhy='ntfy.sh limit reached';reduce(S.st,m);saveLocal();tick();return true}break}
@@ -1896,6 +1907,7 @@ document.addEventListener('click',e=>{
     L.push('Token saved: '+(t?t.slice(0,6)+'…'+t.slice(-4):'none'));
     await tryP('Send without token');
     if(t)await tryP('Send with token',{Authorization:'Bearer '+t});
+    try{const r=await getPub(topic,'{"t":"ping"}');L.push('Send via GET'+(t?' with token':'')+': '+r.status+(r.ok?' OK':''))}catch(e){L.push('Send via GET: no connection ('+(e&&e.message||e)+')')}o.textContent=L.join('\n');
     await new Promise(res=>{let done=false;const es=new EventSource(NTFY+'/'+topic+'/sse'+(t?'?'+authQ().slice(1):''));const fin=m=>{if(done)return;done=true;try{es.close()}catch(_){}L.push('Live connection'+(t?' with token':'')+': '+m);o.textContent=L.join('\n');res()};es.onopen=()=>fin('OK');es.onerror=()=>fin('FAILED');setTimeout(()=>fin('timeout'),6000)});
     L.push('Room: '+room+' · offline mode: '+(S.offline?'ON':'off'));o.textContent=L.join('\n');
   })()}

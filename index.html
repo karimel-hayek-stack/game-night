@@ -702,15 +702,14 @@ body.player .container{padding-top:0}
       <button class="mb" data-a="freshstart">Restart everything</button>
     </div>
     <div class="card freshbox" style="margin-top:16px">
-      <div><h3 class="b27-h3" style="margin:0 0 8px">ntfy Pro access token</h3><p class="hint" style="margin:0">Paste a token from ntfy.sh → Account → Access tokens (starts with tk_). It is saved in this browser only, never in GitHub, and added to the QR code so phones use your Pro limits. <span id="ntfy-st"></span></p></div>
-      <div class="row2" style="margin:0"><input class="inp" id="ntfy-tok" placeholder="tk_…" autocomplete="off" style="width:260px" aria-label="ntfy access token"><button class="mb" data-a="savetoken">Save</button></div>
+      <div><h3 class="b27-h3" style="margin:0 0 8px">Live connection</h3><p class="hint" style="margin:0">Phones and the big screen talk through Firebase. Run this check on the laptop and network you will use on the night.</p></div>
       <div style="flex-basis:100%"><button class="mb" data-a="nettest">Test connection</button><pre id="nettest-out" class="nettest"></pre></div>
     </div>
   </div>
 
   <footer class="foot">
     <span class="logo"><svg class="lg" viewBox="0 0 400 49" role="img" aria-label="Artefact"><use href="#lg-sym"/></svg></span>
-    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v14</span>
+    <span class="b27-meta">EOY Games · Played by humans, refereed by humans · build 18 Dec v16 firebase</span>
   </footer>
 </section>
 
@@ -980,7 +979,7 @@ body.player .container{padding-top:0}
     </div>
   </div>
 </div>
-<div id="offl" hidden role="status">Offline mode (live connection blocked or ntfy.sh limit reached). Phones cannot join. Add groups by hand and run every game from this screen.</div>
+<div id="offl" hidden role="status">Offline mode (no live connection). Phones cannot join. Add groups by hand and run every game from this screen.</div>
 <div id="splash" hidden role="status"><div class="spl"><div class="splimgs" id="spl-imgs"></div><div class="b27-eyebrow" id="spl-g"></div><div class="splname" id="spl-n"></div><div class="b27-lead">takes the win!</div></div></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
@@ -1552,6 +1551,11 @@ const HL=(()=>{
    Every screen reads the same message log and folds it with reduce(), so all
    screens agree on who buzzed first (ntfy's server order decides). */
 const NTFY='https://ntfy.sh';
+/* live relay: Firebase Realtime Database (REST + server-sent events, no SDK needed).
+   Each action is pushed to rooms/<room>/msgs; Firebase assigns time-ordered keys, so every screen
+   applies the same actions in the same order (who buzzed first is decided by Firebase). */
+const FB='https://artefact-eoy-games-default-rtdb.europe-west1.firebasedatabase.app';
+const fbUrl=r=>FB+'/rooms/'+encodeURIComponent(r)+'/msgs.json';
 /*REDUCER-START*/
 const DEF_SCALE=[25,18,14,10,7,4,2,1,0,0,0,0];
 const GAMES={hl:{short:'G1',name:'Higher or Lower'},buzz:{short:'G2',name:'Wheel of Fortune'},ht:{short:'G3',name:'Heads or Tails'},plane:{short:'G4',name:'Airplane Race'}};
@@ -1688,7 +1692,7 @@ let myId=lsGet('gn-player-id');if(!myId){myId='p'+newCode()+newCode();lsSet('gn-
 const TOPIC='gn-'+room;
 /* ntfy Pro: the host pastes an access token once; it travels to phones inside the QR link */
 (()=>{const k=qs.get('k');if(k&&/^tk_[a-z0-9]{10,64}$/i.test(k))lsSet('gn-ntfy-token',k)})();
-const tok=()=>{const t=lsGet('gn-ntfy-token')||'';return /^tk_[a-z0-9]{10,64}$/i.test(t)?t:''};
+const tok=()=>'';
 const authQ=()=>tok()?'&auth='+btoa('Bearer '+tok()).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
 const joinUrl=()=>location.origin+location.pathname+'?room='+room+(tok()?'&k='+tok():'');
 const S={htR:7,talPics:[],talLocal:[],talRepo:[],talSent:'',talIn:'',offline:false,es:null,pendImg:'',splashSeen:undefined,goFinal:0,finHtml:'',sentActive:null,mnKey:'',coinKey:undefined,view:'home',st:fresh(),conn:false,ready:false,sound:true,lastKey:undefined,pending:0,autoJoined:false};
@@ -1724,40 +1728,53 @@ function goOffline(){
    (/topic/publish?message=…), which works wherever the live connection works. Remembered per page load. */
 let usePostOK=true;
 const getPub=(topic,body)=>fetch(NTFY+'/'+topic+'/publish?message='+encodeURIComponent(body)+authQ(),{method:'GET',cache:'no-store'});
+let useGetOK=true;
+/* last resort: an image request. It is not subject to CORS or most XHR blockers; ntfy still receives it.
+   We cannot read the answer, so we treat it as sent: our own live connection confirms delivery. */
+const imgPub=(topic,body)=>new Promise(res=>{const im=new Image();const done=()=>res({ok:true,status:0,img:true});im.onload=im.onerror=done;setTimeout(done,1500);im.src=NTFY+'/'+topic+'/publish?message='+encodeURIComponent(body)+authQ()+'&_='+Date.now()});
 async function pub(topic,body){
   if(usePostOK){
     try{return await fetch(NTFY+'/'+topic,tok()?{method:'POST',body,headers:{Authorization:'Bearer '+tok()}}:{method:'POST',body})}
     catch(e){usePostOK=false}
   }
-  return await getPub(topic,body);
+  if(useGetOK){try{return await getPub(topic,body)}catch(e){useGetOK=false}}
+  return await imgPub(topic,body);
 }
 async function send(m){
   if(S.offline){reduce(S.st,m);saveLocal();S.pending=0;tick();return true}
-  const body=JSON.stringify(m);let why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)';
+  const body=JSON.stringify(JSON.stringify(m));let why='no connection to Firebase (blocked network or VPN?)';
   for(let i=0;i<4;i++){
     try{
-      const r=await pub(TOPIC,body);
+      const r=await fetch(fbUrl(room),{method:'POST',body});
       if(r.ok)return true;
-      why='ntfy.sh answered '+r.status+(r.status===429?' (too many requests, wait a few seconds)':r.status===413?' (message too big)':'');
-      if(r.status===429){if(!isPlayer){goOffline();S.offWhy='ntfy.sh limit reached';reduce(S.st,m);saveLocal();tick();return true}break}
-    }catch(e){why='no connection to ntfy.sh (blocked network, VPN or ad blocker?)'}
-    await new Promise(r=>setTimeout(r,500*(i+1)));
+      why='Firebase answered '+r.status+(r.status===401||r.status===403?' (check the database rules)':'');
+      if(r.status===401||r.status===403)break;
+    }catch(e){why='no connection to Firebase (blocked network or VPN?)'}
+    await new Promise(r=>setTimeout(r,400*(i+1)));
   }
-  if(!isPlayer&&!/413/.test(why)){goOffline();reduce(S.st,m);saveLocal();tick();return true}
+  if(!isPlayer){goOffline();reduce(S.st,m);saveLocal();tick();return true}
   toast('Could not send: '+why);return false;
 }
+function fbStream(r,onMsg,onOpen,onErr){
+  const es=new EventSource(fbUrl(r));
+  const take=(k,v)=>{if(typeof v!=='string')return;onMsg(k,v)};
+  es.addEventListener('put',ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}
+    if(d.path==='/'){if(d.data&&typeof d.data==='object')Object.keys(d.data).sort().forEach(k=>take(k,d.data[k]))}
+    else take(d.path.slice(1).split('/')[0],d.data)});
+  es.addEventListener('patch',ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(d.data&&typeof d.data==='object')Object.keys(d.data).sort().forEach(k=>take(k,d.data[k]))});
+  es.addEventListener('cancel',()=>{onErr&&onErr()});
+  es.onopen=()=>onOpen&&onOpen();es.onerror=()=>onErr&&onErr();
+  return es;
+}
 function connect(){
-  const es=new EventSource(NTFY+'/'+TOPIC+'/sse?since=12h'+authQ());S.es=es;
-  if(!isPlayer)setTimeout(()=>{if(!S.conn)goOffline()},4500);
-  es.onopen=()=>{S.conn=true;renderConn();setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();tick()},1500)};
-  es.onerror=()=>{S.conn=false;renderConn()};
-  es.onmessage=ev=>{
-    let d;try{d=JSON.parse(ev.data)}catch(e){return}
-    if(S.offline||!d||d.event!=='message'||seen.has(d.id))return;seen.add(d.id);
-    let m;try{m=JSON.parse(d.message)}catch(e){return}
+  const es=fbStream(room,(k,v)=>{
+    if(S.offline||seen.has(k))return;seen.add(k);
+    let m;try{m=JSON.parse(v)}catch(e){return}
     if(!m||typeof m.t!=='string')return;
     reduce(S.st,m);S.pending=0;tick();
-  };
+  },()=>{S.conn=true;renderConn();if(!S.ready)setTimeout(()=>{S.ready=true;S.lastKey=keyOf();autoJoin();tick()},1200)},()=>{S.conn=false;renderConn()});
+  S.es=es;
+  if(!isPlayer)setTimeout(()=>{if(!S.conn)goOffline()},6000);
 }
 function renderConn(){
   const msg=S.conn||S.offline?'':'Connecting to the live game…';
@@ -1901,15 +1918,15 @@ document.addEventListener('click',e=>{
   else if(a==='cueprev'||a==='cuenext'){const n=S.st.phrases.length;if(n)cmd('phrase',{i:(S.st.pi+(a==='cuenext'?1:-1)+n)%n})}
   else if((a==='clearteams'||a==='newroom'||a==='finishbuzz'||a==='htreset'||a==='mclear'||a==='freshstart'||a==='talreset'||a==='taldel')&&!b.dataset.sure){const lbl=b.textContent;b.dataset.sure='1';b.textContent='Sure? Click again';setTimeout(()=>{delete b.dataset.sure;b.textContent=lbl},3000)}
   else if(a==='newroom'){lsSet('gn-room',newCode());location.reload()}
-  else if(a==='nettest'){const o=$('nettest-out');o.textContent='Testing…';(async()=>{
-    const L=[];const t=tok();const topic='gn-test-'+Math.random().toString(36).slice(2,8);
-    const tryP=async(lbl,h)=>{try{const r=await fetch(NTFY+'/'+topic,{method:'POST',body:'{"t":"ping"}',headers:h||{}});let b='';try{b=(await r.text()).slice(0,160)}catch(_){}L.push(lbl+': '+r.status+(r.ok?' OK':' '+b))}catch(e){L.push(lbl+': no connection ('+(e&&e.message||e)+')')}o.textContent=L.join('\n')};
-    L.push('Token saved: '+(t?t.slice(0,6)+'…'+t.slice(-4):'none'));
-    await tryP('Send without token');
-    if(t)await tryP('Send with token',{Authorization:'Bearer '+t});
-    try{const r=await getPub(topic,'{"t":"ping"}');L.push('Send via GET'+(t?' with token':'')+': '+r.status+(r.ok?' OK':''))}catch(e){L.push('Send via GET: no connection ('+(e&&e.message||e)+')')}o.textContent=L.join('\n');
-    await new Promise(res=>{let done=false;const es=new EventSource(NTFY+'/'+topic+'/sse'+(t?'?'+authQ().slice(1):''));const fin=m=>{if(done)return;done=true;try{es.close()}catch(_){}L.push('Live connection'+(t?' with token':'')+': '+m);o.textContent=L.join('\n');res()};es.onopen=()=>fin('OK');es.onerror=()=>fin('FAILED');setTimeout(()=>fin('timeout'),6000)});
-    L.push('Room: '+room+' · offline mode: '+(S.offline?'ON':'off'));o.textContent=L.join('\n');
+  else if(a==='nettest'){const o=$('nettest-out');o.textContent='Testing… (a few seconds)';(async()=>{
+    const L=[],tr='test-'+Math.random().toString(36).slice(2,8);let got=false;const out=()=>o.textContent=L.join('\n');
+    const es=fbStream(tr,(k,v)=>{if(v==='"ping"'||v.indexOf('ping')>=0)got=true});
+    const opened=await new Promise(r=>{es.onopen=()=>r(true);setTimeout(()=>r(false),6000)});
+    L.push('Live connection to Firebase: '+(opened?'OK':'FAILED'));out();
+    try{const r=await fetch(fbUrl(tr),{method:'POST',body:JSON.stringify(JSON.stringify({t:'ping'}))});let b='';if(!r.ok){try{b=(await r.text()).slice(0,140)}catch(_){}}L.push('Send to Firebase: '+r.status+(r.ok?' OK':' '+b))}catch(e){L.push('Send to Firebase: blocked ('+(e&&e.message||e)+')')}out();
+    await new Promise(r=>setTimeout(r,2500));try{es.close()}catch(_){}
+    L.push(got?'RESULT: everything works. Phones and buzzers are good to go.':'RESULT: the test message did not come back.');
+    L.push('Room: '+room+' · offline mode: '+(S.offline?'ON':'off'));out();
   })()}
   else if(a==='savetoken'){const v=$('ntfy-tok').value.trim();if(v&&!/^tk_[a-z0-9]{10,64}$/i.test(v)){toast('That does not look like an ntfy token (starts with tk_)');return}lsSet('gn-ntfy-token',v);toast(v?'Token saved. Reloading…':'Token removed. Reloading…');setTimeout(()=>location.reload(),700)}
   else if(a==='freshstart'){b.disabled=true;b.textContent='Resetting…';Promise.race([cmd('reset'),new Promise(r=>setTimeout(r,4000))]).then(()=>{const tk_=tok();try{localStorage.clear()}catch(e){}if(tk_)lsSet('gn-ntfy-token',tk_);try{sessionStorage.clear()}catch(e){}try{document.cookie.split(';').forEach(c=>{document.cookie=c.split('=')[0].trim()+'=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/'})}catch(e){}lsSet('gn-room',newCode());location.hash='';location.reload()})}
